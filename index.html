@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Explainer Pattern</title>
+<meta name="claude:search" content="A catalogue of 50 explainer patterns for explaining code and systems, written in Japanese. Each entry has a name, a definition, when to use it, a source and a working example on the page: playgrounds, simulations, steppers, state replays, diagrams, code annotations, comparisons, flame graphs and treemaps. Readers search and filter the list. Cobalt blue header with 50 small line drawings.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+JP:wght@400;500;700&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d14,#eef1fb);--mut:light-dark(#4d5468,#a9b2cc);--line:light-dark(#c9d0e4,#323b58);
+--zone:light-dark(#eef2ff,#12182b);--card:light-dark(#fff,#0a0d18);--blue:light-dark(#1240e0,#8fa8ff);--fill:light-dark(#dfe6ff,#1f2a55);--strip:light-dark(#1240e0,#1233b8);
+--hot:light-dark(#c2410c,#ff9d5c);--hotbg:light-dark(#ffe9dc,#4a2410);--ok:light-dark(#0a6b41,#5fdba0);--okbg:light-dark(#dcf5e8,#0f3a28);--bad:light-dark(#b81c1c,#ff8f8f);--badbg:light-dark(#fde4e4,#4a1717);
+--on:light-dark(#fff,#0a0d18);
+--sans:Inter,"Noto Sans JP","Hiragino Sans",sans-serif;--head:"Space Grotesk","Noto Sans JP","Hiragino Sans",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,"Noto Sans JP",monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0;text-wrap:balance}
+p{margin:0}a{color:var(--blue)}
+code,pre,.mono{font-family:var(--mono);font-size:.875em}body *{font-variant-ligatures:none!important}code{overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(5vw,16px)}
+@media(min-width:1360px){.wrap{padding-inline:20px}}
+.scroll{overflow-x:auto;max-width:100%}
+/* title strip */
+.top{background:var(--strip);color:#fff;padding-block:clamp(24px,3.4vw,44px)}
+.top h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+.top .lead{max-width:44em;margin-top:10px;font-size:17px}
+.idx{margin-top:24px;display:grid;gap:14px}
+.idx section{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:start;border-top:1px solid #ffffff55;padding-top:12px}
+.idx h2{font-size:17px;font-weight:600;line-height:1.3}.idx h2 small{display:block;font:400 13px/1.4 var(--sans)}
+.idx div{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+@media(min-width:1040px){.idx div{grid-template-columns:repeat(10,minmax(0,1fr))}}
+.idx a{color:#fff;text-decoration:none;font-size:13px;line-height:1.25;padding:6px;border-radius:4px;display:block}
+.idx a:hover{background:#ffffff26}.idx a:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.idx svg{display:block;width:100%;max-width:84px;height:48px;margin-bottom:5px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.idx svg .f{fill:#fff;stroke:none}.idx svg .h{fill:#ffffff55}.idx svg text{fill:#fff;stroke:none;font:600 11px var(--mono)}
+@media(max-width:760px){.idx section{grid-template-columns:1fr;gap:8px}.idx div{grid-template-columns:repeat(3,minmax(0,1fr))}.idx h2 small{display:inline;margin-left:8px}}
+/* filter bar */
+.bar{background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+@media(min-width:900px){.bar{position:sticky;top:0}}
+.bar .wrap{display:flex;gap:10px 14px;align-items:center;padding-block:10px;flex-wrap:wrap}
+.bar input{flex:1 1 220px;height:44px;padding:0 14px;font:16px var(--sans);border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+.bar output{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.note{padding-block:16px;color:var(--mut);font-size:15px}
+.note b{color:var(--ink)}
+/* groups + cards */
+.grp{padding-block:clamp(28px,4vw,56px) 0}
+.grp>h2{font-size:clamp(28px,3.6vw,40px);font-weight:600}
+.grp>p{color:var(--mut);margin-top:6px;max-width:44em}
+.pat{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr);gap:20px 36px;border-top:2px solid var(--ink);margin-top:28px;padding-top:18px}
+@media(max-width:960px){.pat{grid-template-columns:minmax(0,1fr)}}
+.pat h3{font-size:25px;font-weight:600}.pat .ja{color:var(--mut);font-size:15px;margin-top:3px}
+.pat dl{margin:14px 0 0;display:grid;gap:10px}.pat dt{font-size:13px;font-weight:600;color:var(--blue)}.pat dd{margin:0;font-size:16px}
+.pat .src{font-size:14px}
+.demo{margin:0;background:var(--zone);border-radius:8px;padding:clamp(12px,2vw,22px);align-self:start}
+.demo figcaption{font-size:15px;font-weight:600;margin-bottom:12px}.demo figcaption span{font-weight:400;color:var(--mut)}
+.none{padding:40px 0;color:var(--mut)}
+[hidden]{display:none!important}
+/* controls */
+button{font:500 15px/1.2 var(--sans);min-height:44px;padding:8px 15px;border-radius:6px;border:1px solid var(--blue);background:var(--card);color:var(--blue);cursor:pointer}
+button:hover:not(:disabled){background:var(--fill)}button:disabled{opacity:.45;cursor:default}
+button.pri,button[aria-pressed=true]{background:var(--blue);color:var(--on)}
+button.pri:hover:not(:disabled),button[aria-pressed=true]:hover:not(:disabled){background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.ctl output{font:600 14px var(--mono)}
+.ctl input[type=range],input[type=range]{accent-color:var(--blue);min-height:44px;flex:1 1 150px;max-width:340px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+label{font-size:14px}label.f{display:grid;gap:4px;flex:1 1 130px}
+input[type=text],input:not([type]),select{font:16px var(--mono);height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%}
+/* shared visuals */
+.pane{--halo:var(--card);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.say{margin-top:12px;font-size:15px;min-height:1.6em}.say b{color:var(--hot)}
+.demo{container-type:inline-size}.two{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:14px}.big{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);gap:14px;align-items:start}.big pre.code,.two pre.code{font-size:13px}.wr pre.code .l{white-space:pre-wrap;min-width:0;padding-left:3.2em;text-indent:-3.2em}.wr pre.code .n{text-indent:0}@container(max-width:640px){.two,.big{grid-template-columns:minmax(0,1fr)}}
+.sct{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.sct>[data-g]{position:sticky;top:0;align-self:start;padding:14px;background:var(--card);z-index:1}.sct>div+div{padding:0 16px}.sct [data-g] svg{max-height:326px}
+@container(max-width:560px){.sct{display:block}.sct>[data-g]{padding:8px 14px;border-bottom:1px solid var(--line)}.sct [data-g] svg{max-height:210px}.sct section{min-height:210px!important;padding-top:20px!important}.sct section:last-child{min-height:122px!important}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.chip{display:inline-block;font:500 14px/1.3 var(--mono);padding:4px 9px;border:1px solid var(--blue);color:var(--blue);background:var(--card);border-radius:4px;margin:2px}
+.chip.hot{border-color:var(--hot);color:var(--hot);background:var(--hotbg)}.chip.ok{border-color:var(--ok);color:var(--ok);background:var(--okbg)}.chip.bad{border-color:var(--bad);color:var(--bad);background:var(--badbg)}.chip.off{border-style:dashed;color:var(--mut);border-color:var(--line);text-decoration:line-through}
+.good{color:var(--ok);font-weight:600}.ng{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{font-weight:600}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.on td,tr.on th,td.on,th.on{background:var(--hotbg)}
+pre.code{margin:0;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 0;font:14px/1.65 var(--mono);overflow-x:auto;tab-size:2}
+pre.code .l{display:block;padding:0 14px 0 0;white-space:pre;min-width:max-content}pre.code .n{display:inline-block;width:3.2em;padding-right:1em;text-align:right;color:var(--mut);user-select:none}
+pre.code .l.hl{background:var(--hotbg);box-shadow:inset 4px 0 var(--hot)}pre.code .l.add{background:var(--okbg)}pre.code .l.del{background:var(--badbg)}pre.code .l.dim{opacity:.45}
+.k{color:var(--blue);font-weight:600}.s{color:var(--ok)}.c{color:var(--mut)}.d{color:var(--hot)}
+.demo svg{display:block;width:100%;height:auto;font-family:var(--sans)}
+.demo svg text{fill:var(--ink);font-size:14px}.demo svg text.sub{fill:var(--mut);font-size:12.5px}.demo svg text.mono{font-family:var(--mono);font-size:13px}
+.bx rect,.bx path,.bx ellipse{fill:var(--card);stroke:var(--blue);stroke-width:1.5}.bx text{text-anchor:middle}
+.bx.on rect,.bx.on path,.bx.on ellipse{fill:var(--hotbg);stroke:var(--hot);stroke-width:2.5}.bx.fill rect{fill:var(--fill)}.bx.dim rect,.bx.dim path{stroke:var(--line)}.bx.dim text,.bx.dim text.sub{fill:var(--mut)}.bx.bad rect{fill:var(--badbg);stroke:var(--bad)}.bx.ok rect{fill:var(--okbg);stroke:var(--ok)}
+.bd rect{fill:none;stroke:var(--mut);stroke-dasharray:6 5}.bd text{font-weight:600}
+.ln path{fill:none;stroke:var(--blue);stroke-width:1.6}.ln text{text-anchor:middle;font-size:13px;paint-order:stroke;stroke:var(--halo,var(--zone));stroke-width:6px;stroke-linejoin:round}.ln.on path{stroke:var(--hot);stroke-width:3}.ln.on text{fill:var(--hot);font-weight:600}.ln.dash path{stroke-dasharray:6 5}.ln.dim{opacity:.35}.ln.bad path{stroke:var(--bad);stroke-dasharray:6 5}.ln.bad text{fill:var(--bad)}
+.life{stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 5}
+foot{display:block;border-top:1px solid var(--line);margin-top:56px;padding-block:26px 44px;color:var(--mut);font-size:15px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 7px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<h1>Explainer Pattern</h1>
+<p class="lead">コードと仕組みを説明する 50 の型。名前・定義・用途・出典と、その場で動く実物例を載せた。絵を選ぶと、その型へ移る。</p>
+<nav class="idx" id="idx" aria-label="50 の型"></nav>
+</div></header>
+<div class="bar"><div class="wrap">
+<input id="find" type="search" placeholder="探す（例: 非同期、比べる、型、Mermaid）" aria-label="型を探す">
+<select id="mat" aria-label="材料でしぼる" style="flex:0 1 230px;width:auto;font-family:var(--sans)"><option value="">材料: すべて</option><option value="src">ソースだけで作れる</option><option value="run">実行の記録が要る</option><option value="model">動く小さな模型を書く</option></select>
+<button id="clr">しぼり込みを消す</button><output id="cnt"></output>
+</div></div>
+<main class="wrap">
+<p class="note"><b>材料の見方。</b>「ソースだけで作れる」型は LLM Wiki でも使える。「実行の記録が要る」型は Live code explanation と Learning replay で、観測した値を使って描く。「動く小さな模型を書く」型は、本物の実行ではないことを画面に書く。</p>
+<div id="list"></div>
+<p class="none" id="none" hidden>合う型がない。言葉を減らすか、しぼり込みを消す。</p>
+<foot><p>ファイル名と行番号の付いたコードは、<code>ryota-murakami/nextjs-dashboard</code> の <code>46cc824</code> から取った。ほかのコードは、説明のために書いた。時間・件数・速さの元の値も、説明のために決めた（元のコードの値だと書いたものを除く）。結果の数は、その値からこの画面で計算した。import の数と行数は、リポジトリを数えた。</p><p style="margin-top:8px">集めた元: 渡された ChatGPT の画像と動画、Skill の画像 2 枚（animated-arch-diagram、archify、code-step-tour、explain-diff-html、learn-html、show-me、stack-diagram、teach）、mizchi/explainer、nicobailon/visual-explainer、それと検索で見つけた記事。</p></foot>
+</main>
+<script>
+{
+/* ---------- shared helpers ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let uid=0;
+/** Wraps SVG shapes in a scrollable, labelled figure; `@m` and `@h` in the body become this figure's own arrowheads. */
+function svg(w,h,body,label,min=Math.min(w,620)){
+  const id='m'+(++uid),mk=(n,c)=>`<marker id="${id}${n}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="${n=='h'?5:8}" markerHeight="${n=='h'?5:8}" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" style="fill:var(${c});stroke:none"/></marker>`;
+  return `<div class="scroll"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}" style="min-width:${min}px;max-width:${Math.round(w*1.12)}px"><defs>${mk('m','--blue')}${mk('h','--hot')}${mk('b','--bad')}</defs>${body.replace(/@([mhb])/g,(_,c)=>`url(#${id}${c})`)}</svg></div>`;
+}
+/** A labelled box. `c` is a state class: on, dim, bad, ok, fill. */
+const bx=(x,y,w,h,t,sub='',c='')=>`<g class="bx ${c}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/><text x="${x+w/2}" y="${y+h/2+(sub?-3:5)}" font-weight="600">${esc(t)}</text>${sub?`<text class="sub" x="${x+w/2}" y="${y+h/2+15}">${esc(sub)}</text>`:''}</g>`;
+/** A dashed boundary with its name in the top-left corner. */
+const bd=(x,y,w,h,t)=>`<g class="bd"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/><text x="${x+12}" y="${y+21}">${esc(t)}</text></g>`;
+/** An arrow along path `d` with a label at lx, ly. */
+const ln=(d,t='',lx=0,ly=0,c='')=>`<g class="ln ${c}"><path d="${d}" marker-end="@${/\bon\b/.test(c)?'h':/\bbad\b/.test(c)?'b':'m'}"/>${t?`<text x="${lx}" y="${ly}">${esc(t)}</text>`:''}</g>`;
+const KW=/(\/\/.*$)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`)|\b(const|let|return|if|else|for|while|function|async|await|new|try|catch|throw|export|default|import|from|type|null|undefined|true|false|instanceof|in|of)\b|\b(\d[\d_.]*)\b/g;
+const paint=s=>{let o='',i=0;for(const m of s.matchAll(KW)){o+=esc(s.slice(i,m.index));o+=`<span class="${m[1]?'c':m[2]?'s':m[3]?'k':'d'}">${esc(m[0])}</span>`;i=m.index+m[0].length}return o+esc(s.slice(i))};
+/** Code block with real line numbers. cls(lineNumber, index) returns hl, dim, add or del. */
+function code(src,{from=1,cls=()=>'',nums}={}){return `<pre class="code" tabindex="0">${src.split('\n').map((l,i)=>`<span class="l ${cls(from+i,i)}"><span class="n">${nums?nums[i]:from+i}</span>${paint(l)}</span>`).join('')}</pre>`}
+const q=(el,s)=>el.querySelector(s),qa=(el,s)=>[...el.querySelectorAll(s)];
+const on=(el,ev,s,fn)=>el.addEventListener(ev,e=>{const t=e.target.closest(s);if(t&&el.contains(t))fn(t,e)});
+/** Timer that runs only while `el` is on screen. */
+function ticker(el,ms,fn){let id=0,run=false,vis=true;const set=()=>{clearInterval(id);id=run&&vis?setInterval(fn,ms):0};
+  const io=new IntersectionObserver(([e])=>{vis=e.isIntersecting;set()});io.observe(el);
+  return{start(){run=true;set()},stop(){run=false;set()},get on(){return run}}}
+/** Step controls above a view that draw(i, view) fills. Never plays by itself. */
+function player(el,n,draw,{start=0,ms=1300,unit=''}={}){
+  const id='st'+(++uid);
+  el.innerHTML=`<div class="ctl"><button data-a="-1">前へ</button><button data-a="1" class="pri">次へ</button><button data-a="p">再生</button><input id="${id}" type="range" min="0" max="${n-1}" value="${start}" aria-label="ステップ"><output for="${id}"></output></div><div class="view"></div>`;
+  const view=q(el,'.view'),r=q(el,'input'),P=q(el,'[data-a=p]');let i=start;
+  const go=k=>{i=Math.max(0,Math.min(n-1,k));r.value=i;q(el,'output').textContent=`${i+1} / ${n}${unit}`;q(el,'[data-a="-1"]').disabled=i==0;q(el,'[data-a="1"]').disabled=i==n-1;draw(i,view);
+    // On a narrow screen the figure scrolls sideways: bring the lit part into view.
+    const h=q(view,'.scroll .on');if(h){const s=h.closest('.scroll'),a=h.getBoundingClientRect(),b=s.getBoundingClientRect();s.scrollLeft+=a.left+a.width/2-b.left-b.width/2}};
+  const t=ticker(el,ms,()=>{if(i>=n-1)return stop();go(i+1)});const stop=()=>{t.stop();P.textContent='再生'};
+  on(el,'click','.ctl [data-a]',b=>{const a=b.dataset.a;if(a=='p'){if(t.on)return stop();if(i>=n-1)go(0);t.start();P.textContent='止める'}else{stop();go(i+ +a)}});
+  r.addEventListener('input',()=>{stop();go(+r.value)});go(start);return{go,get i(){return i}};
+}
+/** One-of-many toggle buttons. */
+function seg(el,items,fn,cur=0,label=''){const d=document.createElement('div');d.className='seg ctl';d.setAttribute('role','group');if(label)d.setAttribute('aria-label',label);
+  d.innerHTML=items.map((t,i)=>`<button data-i="${i}" aria-pressed="${i==cur}">${esc(t)}</button>`).join('');el.append(d);
+  on(d,'click','button',b=>{qa(d,'button').forEach(x=>x.setAttribute('aria-pressed',x==b));fn(+b.dataset.i)});return d}
+const div=(el,c='')=>{const d=document.createElement('div');d.className=c;el.append(d);return d};
+const GROUPS=[],PATS=[];
+const group=(id,name,sub)=>GROUPS.push({id,name,sub});
+/** Registers one pattern in the last group. mount(el) draws the working example. */
+const pat=o=>PATS.push({...o,g:GROUPS.at(-1).id});
+const VE='https://github.com/nicobailon/visual-explainer/blob/main/plugins/visual-explainer/references/',LS='https://github.com/laststance/skills',HL='https://github.com/humanlayer/skills';
+/* Simple Icons (CC0 1.0), 24x24 paths */
+const ICONS={"react":"M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z","nextdotjs":"M18.665 21.978C16.758 23.255 14.465 24 12 24 5.377 24 0 18.623 0 12S5.377 0 12 0s12 5.377 12 12c0 3.583-1.574 6.801-4.067 9.001L9.219 7.2H7.2v9.596h1.615V9.251l9.85 12.727Zm-3.332-8.533 1.6 2.061V7.2h-1.6v6.245Z","postgresql":"M23.5594 14.7228a.5269.5269 0 0 0-.0563-.1191c-.139-.2632-.4768-.3418-1.0074-.2321-1.6533.3411-2.2935.1312-2.5256-.0191 1.342-2.0482 2.445-4.522 3.0411-6.8297.2714-1.0507.7982-3.5237.1222-4.7316a1.5641 1.5641 0 0 0-.1509-.235C21.6931.9086 19.8007.0248 17.5099.0005c-1.4947-.0158-2.7705.3461-3.1161.4794a9.449 9.449 0 0 0-.5159-.0816 8.044 8.044 0 0 0-1.3114-.1278c-1.1822-.0184-2.2038.2642-3.0498.8406-.8573-.3211-4.7888-1.645-7.2219.0788C.9359 2.1526.3086 3.8733.4302 6.3043c.0409.818.5069 3.334 1.2423 5.7436.4598 1.5065.9387 2.7019 1.4334 3.582.553.9942 1.1259 1.5933 1.7143 1.7895.4474.1491 1.1327.1441 1.8581-.7279.8012-.9635 1.5903-1.8258 1.9446-2.2069.4351.2355.9064.3625 1.39.3772a.0569.0569 0 0 0 .0004.0041 11.0312 11.0312 0 0 0-.2472.3054c-.3389.4302-.4094.5197-1.5002.7443-.3102.064-1.1344.2339-1.1464.8115-.0025.1224.0329.2309.0919.3268.2269.4231.9216.6097 1.015.6331 1.3345.3335 2.5044.092 3.3714-.6787-.017 2.231.0775 4.4174.3454 5.0874.2212.5529.7618 1.9045 2.4692 1.9043.2505 0 .5263-.0291.8296-.0941 1.7819-.3821 2.5557-1.1696 2.855-2.9059.1503-.8707.4016-2.8753.5388-4.1012.0169-.0703.0357-.1207.057-.1362.0007-.0005.0697-.0471.4272.0307a.3673.3673 0 0 0 .0443.0068l.2539.0223.0149.001c.8468.0384 1.9114-.1426 2.5312-.4308.6438-.2988 1.8057-1.0323 1.5951-1.6698zM2.371 11.8765c-.7435-2.4358-1.1779-4.8851-1.2123-5.5719-.1086-2.1714.4171-3.6829 1.5623-4.4927 1.8367-1.2986 4.8398-.5408 6.108-.13-.0032.0032-.0066.0061-.0098.0094-2.0238 2.044-1.9758 5.536-1.9708 5.7495-.0002.0823.0066.1989.0162.3593.0348.5873.0996 1.6804-.0735 2.9184-.1609 1.1504.1937 2.2764.9728 3.0892.0806.0841.1648.1631.2518.2374-.3468.3714-1.1004 1.1926-1.9025 2.1576-.5677.6825-.9597.5517-1.0886.5087-.3919-.1307-.813-.5871-1.2381-1.3223-.4796-.839-.9635-2.0317-1.4155-3.5126zm6.0072 5.0871c-.1711-.0428-.3271-.1132-.4322-.1772.0889-.0394.2374-.0902.4833-.1409 1.2833-.2641 1.4815-.4506 1.9143-1.0002.0992-.126.2116-.2687.3673-.4426a.3549.3549 0 0 0 .0737-.1298c.1708-.1513.2724-.1099.4369-.0417.156.0646.3078.26.3695.4752.0291.1016.0619.2945-.0452.4444-.9043 1.2658-2.2216 1.2494-3.1676 1.0128zm2.094-3.988-.0525.141c-.133.3566-.2567.6881-.3334 1.003-.6674-.0021-1.3168-.2872-1.8105-.8024-.6279-.6551-.9131-1.5664-.7825-2.5004.1828-1.3079.1153-2.4468.079-3.0586-.005-.0857-.0095-.1607-.0122-.2199.2957-.2621 1.6659-.9962 2.6429-.7724.4459.1022.7176.4057.8305.928.5846 2.7038.0774 3.8307-.3302 4.7363-.084.1866-.1633.3629-.2311.5454zm7.3637 4.5725c-.0169.1768-.0358.376-.0618.5959l-.146.4383a.3547.3547 0 0 0-.0182.1077c-.0059.4747-.054.6489-.115.8693-.0634.2292-.1353.4891-.1794 1.0575-.11 1.4143-.8782 2.2267-2.4172 2.5565-1.5155.3251-1.7843-.4968-2.0212-1.2217a6.5824 6.5824 0 0 0-.0769-.2266c-.2154-.5858-.1911-1.4119-.1574-2.5551.0165-.5612-.0249-1.9013-.3302-2.6462.0044-.2932.0106-.5909.019-.8918a.3529.3529 0 0 0-.0153-.1126 1.4927 1.4927 0 0 0-.0439-.208c-.1226-.4283-.4213-.7866-.7797-.9351-.1424-.059-.4038-.1672-.7178-.0869.067-.276.1831-.5875.309-.9249l.0529-.142c.0595-.16.134-.3257.213-.5012.4265-.9476 1.0106-2.2453.3766-5.1772-.2374-1.0981-1.0304-1.6343-2.2324-1.5098-.7207.0746-1.3799.3654-1.7088.5321a5.6716 5.6716 0 0 0-.1958.1041c.0918-1.1064.4386-3.1741 1.7357-4.4823a4.0306 4.0306 0 0 1 .3033-.276.3532.3532 0 0 0 .1447-.0644c.7524-.5706 1.6945-.8506 2.802-.8325.4091.0067.8017.0339 1.1742.081 1.939.3544 3.2439 1.4468 4.0359 2.3827.8143.9623 1.2552 1.9315 1.4312 2.4543-1.3232-.1346-2.2234.1268-2.6797.779-.9926 1.4189.543 4.1729 1.2811 5.4964.1353.2426.2522.4522.2889.5413.2403.5825.5515.9713.7787 1.2552.0696.087.1372.1714.1885.245-.4008.1155-1.1208.3825-1.0552 1.717-.0123.1563-.0423.4469-.0834.8148-.0461.2077-.0702.4603-.0994.7662zm.8905-1.6211c-.0405-.8316.2691-.9185.5967-1.0105a2.8566 2.8566 0 0 0 .135-.0406 1.202 1.202 0 0 0 .1342.103c.5703.3765 1.5823.4213 3.0068.1344-.2016.1769-.5189.3994-.9533.6011-.4098.1903-1.0957.333-1.7473.3636-.7197.0336-1.0859-.0807-1.1721-.151zm.5695-9.2712c-.0059.3508-.0542.6692-.1054 1.0017-.055.3576-.112.7274-.1264 1.1762-.0142.4368.0404.8909.0932 1.3301.1066.887.216 1.8003-.2075 2.7014a3.5272 3.5272 0 0 1-.1876-.3856c-.0527-.1276-.1669-.3326-.3251-.6162-.6156-1.1041-2.0574-3.6896-1.3193-4.7446.3795-.5427 1.3408-.5661 2.1781-.463zm.2284 7.0137a12.3762 12.3762 0 0 0-.0853-.1074l-.0355-.0444c.7262-1.1995.5842-2.3862.4578-3.4385-.0519-.4318-.1009-.8396-.0885-1.2226.0129-.4061.0666-.7543.1185-1.0911.0639-.415.1288-.8443.1109-1.3505.0134-.0531.0188-.1158.0118-.1902-.0457-.4855-.5999-1.938-1.7294-3.253-.6076-.7073-1.4896-1.4972-2.6889-2.0395.5251-.1066 1.2328-.2035 2.0244-.1859 2.0515.0456 3.6746.8135 4.8242 2.2824a.908.908 0 0 1 .0667.1002c.7231 1.3556-.2762 6.2751-2.9867 10.5405zm-8.8166-6.1162c-.025.1794-.3089.4225-.6211.4225a.5821.5821 0 0 1-.0809-.0056c-.1873-.026-.3765-.144-.5059-.3156-.0458-.0605-.1203-.178-.1055-.2844.0055-.0401.0261-.0985.0925-.1488.1182-.0894.3518-.1226.6096-.0867.3163.0441.6426.1938.6113.4186zm7.9305-.4114c.0111.0792-.049.201-.1531.3102-.0683.0717-.212.1961-.4079.2232a.5456.5456 0 0 1-.075.0052c-.2935 0-.5414-.2344-.5607-.3717-.024-.1765.2641-.3106.5611-.352.297-.0414.6111.0088.6356.1851z","drizzle":"M5.353 11.823a1.036 1.036 0 0 0-.395-1.422 1.063 1.063 0 0 0-1.437.399L.138 16.702a1.035 1.035 0 0 0 .395 1.422 1.063 1.063 0 0 0 1.437-.398l3.383-5.903Zm11.216 0a1.036 1.036 0 0 0-.394-1.422 1.064 1.064 0 0 0-1.438.399l-3.382 5.902a1.036 1.036 0 0 0 .394 1.422c.506.283 1.15.104 1.438-.398l3.382-5.903Zm7.293-4.525a1.036 1.036 0 0 0-.395-1.422 1.062 1.062 0 0 0-1.437.399l-3.383 5.902a1.036 1.036 0 0 0 .395 1.422 1.063 1.063 0 0 0 1.437-.399l3.383-5.902Zm-11.219 0a1.035 1.035 0 0 0-.394-1.422 1.064 1.064 0 0 0-1.438.398l-3.382 5.903a1.036 1.036 0 0 0 .394 1.422c.506.282 1.15.104 1.438-.399l3.382-5.902Z","vitest":"M11.545 23.3a.613.613 0 0 1-.895.197L.252 15.936A.61.61 0 0 1 0 15.439V6.325c0-.502.569-.792.975-.497l6.358 4.624c.594.433 1.432.25 1.793-.39L14.393.7a.62.62 0 0 1 .535-.314h8.455a.613.613 0 0 1 .537.916z","typescript":"M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z","tailwindcss":"M12.001,4.8c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 C13.666,10.618,15.027,12,18.001,12c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C16.337,6.182,14.976,4.8,12.001,4.8z M6.001,12c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 c1.177,1.194,2.538,2.576,5.512,2.576c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C10.337,13.382,8.976,12,6.001,12z","zod":"M2.584 3.582a2.247 2.247 0 0 1 2.112-1.479h14.617c.948 0 1.794.595 2.115 1.487l2.44 6.777a2.248 2.248 0 0 1-.624 2.443l-9.61 8.52a2.247 2.247 0 0 1-2.963.018L.776 12.773a2.248 2.248 0 0 1-.64-2.467Zm12.038 4.887-9.11 5.537 5.74 5.007c.456.399 1.139.396 1.593-.006l5.643-5.001H14.4l6.239-3.957c.488-.328.69-.947.491-1.5l-1.24-3.446a1.535 1.535 0 0 0-1.456-1.015H5.545a1.535 1.535 0 0 0-1.431 1.01l-1.228 3.37z","eslint":"M7.257 9.132L11.816 6.5a.369.369 0 0 1 .368 0l4.559 2.632a.369.369 0 0 1 .184.32v5.263a.37.37 0 0 1-.184.319l-4.559 2.632a.369.369 0 0 1-.368 0l-4.559-2.632a.369.369 0 0 1-.184-.32V9.452a.37.37 0 0 1 .184-.32M23.852 11.53l-5.446-9.475c-.198-.343-.564-.596-.96-.596H6.555c-.396 0-.762.253-.96.596L.149 11.509a1.127 1.127 0 0 0 0 1.117l5.447 9.398c.197.342.563.517.959.517h10.893c.395 0 .76-.17.959-.512l5.446-9.413a1.069 1.069 0 0 0 0-1.086m-4.51 4.556a.4.4 0 0 1-.204.338L12.2 20.426a.395.395 0 0 1-.392 0l-6.943-4.002a.4.4 0 0 1-.205-.338V8.08c0-.14.083-.269.204-.338L11.8 3.74c.12-.07.272-.07.392 0l6.943 4.003a.4.4 0 0 1 .206.338z"};
+/* Lines per file of nextjs-dashboard at 46cc824 (wc -l) */
+const LOC=[["app/dashboard/(overview)/loading.tsx",4],["app/dashboard/(overview)/page.tsx",32],["app/dashboard/customers/page.tsx",26],["app/dashboard/invoices/[id]/edit/not-found.tsx",18],["app/dashboard/invoices/[id]/edit/page.tsx",36],["app/dashboard/invoices/create/page.tsx",23],["app/dashboard/invoices/error.tsx",31],["app/dashboard/invoices/page.tsx",43],["app/dashboard/layout.tsx",12],["app/layout.tsx",23],["app/lib/actions.test.ts",202],["app/lib/actions.ts",158],["app/lib/data.test.ts",395],["app/lib/data.ts",326],["app/lib/definitions.ts",88],["app/lib/utils.test.ts",136],["app/lib/utils.ts",73],["app/login/page.tsx",22],["app/page.tsx",50],["app/ui/Spinner.tsx",60],["app/ui/acme-logo.tsx",10],["app/ui/button.tsx",24],["app/ui/customers/table.tsx",118],["app/ui/dashboard/cards.tsx",63],["app/ui/dashboard/latest-invoices.tsx",56],["app/ui/dashboard/nav-links.tsx",48],["app/ui/dashboard/revenue-chart.tsx",58],["app/ui/dashboard/sidenav.tsx",36],["app/ui/global.css",54],["app/ui/home.module.css",7],["app/ui/invoices/breadcrumbs.tsx",35],["app/ui/invoices/buttons.tsx",39],["app/ui/invoices/create-form.tsx",130],["app/ui/invoices/edit-form.tsx",130],["app/ui/invoices/pagination.tsx",128],["app/ui/invoices/status.tsx",29],["app/ui/invoices/table.tsx",125],["app/ui/login-form.tsx",94],["app/ui/search.tsx",37],["app/ui/skeletons.tsx",218],["auth.config.ts",21],["auth.ts",52],["db/index.ts",22],["db/schema.ts",59],["db/seed.ts",280],["proxy.ts",10]];
+/* ---------- 触って確かめる ---------- */
+group('operate','触って確かめる','読み手が入力や選択を変えて、結果を自分の目で見る。');
+pat({slug:'api-playground',name:'API Playground',ja:'本物の API をその場で呼ぶ',mat:'model',
+def:'入力欄と API のメソッド名のボタンを並べ、押すたびに本物の戻り値と状態を見せる。',
+use:'似たメソッドの違いを教えるとき。文章で読むより、2 回押すほうが早く分かる。',
+given:'渡された動画（ChatGPT の URLSearchParams Playground）',src:['OpenAI「New ways to learn math and science in ChatGPT」','https://openai.com/index/new-ways-to-learn-math-and-science-in-chatgpt'],
+ex:'URLSearchParams の append() と set()',how:'同じ key で append() を 2 回、次に set() を押す',
+glyph:'<rect x="4" y="6" width="30" height="10" rx="2"/><rect x="40" y="6" width="30" height="10" rx="2"/><rect class="f" x="4" y="22" width="30" height="8" rx="4"/><rect x="40" y="22" width="30" height="8" rx="4"/><path d="M4 38h66M4 45h40"/>',
+mount(el){let p=new URLSearchParams('color=red'),last='new URLSearchParams("color=red")';
+  el.innerHTML=`<div class="pane mono" data-u></div><div class="ctl" style="margin-top:12px"><label class="f">Key<input id="pg-key" type="text" value="color"></label><label class="f">Value<input id="pg-val" type="text" value="blue"></label></div><div class="ctl"><button class="pri" data-m="append">append()</button><button class="pri" data-m="set">set()</button><button data-m="delete">delete()</button><button data-m="reset">リセット</button></div><div class="cols"><div data-t></div><div class="pane mono" data-r></div></div>`;
+  const K=q(el,'#pg-key'),V=q(el,'#pg-val');
+  const draw=()=>{const k=K.value;q(el,'[data-u]').textContent='/products?'+p;q(el,'[data-t]').innerHTML=`<table><tr><th>Key<th>Value</tr>${[...p].map(([a,b])=>`<tr><td>${esc(a)}<td>${esc(b)}</tr>`).join('')||'<tr><td colspan="2">空</tr>'}</table>`;
+    q(el,'[data-r]').innerHTML=`<span class="c">// 直前の呼び出し</span><br>${esc(last)}<br><br>get("${esc(k)}")<br>→ <b>${esc(JSON.stringify(p.get(k)))}</b><br>getAll("${esc(k)}")<br>→ <b>${esc(JSON.stringify(p.getAll(k)))}</b>`};
+  on(el,'click','[data-m]',b=>{const m=b.dataset.m,k=K.value,v=V.value;if(m=='reset'){p=new URLSearchParams('color=red');last='new URLSearchParams("color=red")'}else if(m=='delete'){p.delete(k);last=`params.delete("${k}")`}else{p[m](k,v);last=`params.${m}("${k}", "${v}")`}draw()});
+  K.addEventListener('input',draw);draw()}});
+
+pat({slug:'live-figure',name:'Live Figure',ja:'スライダーで図を計算し直す',mat:'model',
+def:'1〜3 個の操作部品と図をつなぎ、値を変えるたびに図・数字・文を同じ計算から描き直す。',
+use:'設定値を変えると何が変わるかを、数で見せるとき。TTL、待ち時間、割合、しきい値など。',
+src:['visual-explainer「Live figure」',VE+'motion.md'],ex:'debounce の待ち時間と、呼ばれる回数',how:'スライダーを左右に動かす',
+glyph:'<path d="M4 40h66M4 30l12-10 12 6 14-18 12 8 16-10"/><circle class="f" cx="42" cy="40" r="4"/>',
+mount(el){const keys=[0,130,250,430,900,1010,1160],word='invoice';
+  el.innerHTML='<div class="ctl"><label for="lf-w">待ち時間</label><input id="lf-w" type="range" min="0" max="600" step="10" value="300"><output></output><button data-d>元のコードの値 300 ms</button></div><div data-v></div>';
+  const R=q(el,'input'),V=q(el,'[data-v]');
+  const draw=()=>{const w=+R.value,X=t=>40+t*.36;const fire=keys.map((t,i)=>[t+w,i]).filter(([f,i])=>i==keys.length-1||keys[i+1]>=f);
+    q(el,'output').textContent=w+' ms';
+    V.innerHTML=svg(720,190,`<text x="10" y="24" class="sub">入力</text><path d="M40 50H700M40 130H700" stroke="var(--line)"/>${keys.map((t,i)=>`<circle cx="${X(t)}" cy="50" r="13" fill="var(--fill)" stroke="var(--blue)"/><text x="${X(t)}" y="55" text-anchor="middle" class="mono">${word[i]}</text>`).join('')}<text x="10" y="106" class="sub">replace() の呼び出し</text>${fire.map(([f,i])=>`<path d="M${X(keys[i])} 66V74H${X(f)}V114" fill="none" stroke="var(--hot)" stroke-dasharray="4 4"/><rect x="${X(f)-6}" y="118" width="12" height="24" fill="var(--hot)"/><text x="${X(f)}" y="160" text-anchor="middle" class="mono">${word.slice(0,i+1)}</text>`).join('')}<text x="40" y="183" class="sub">0 ms</text><text x="${X(1000)}" y="183" class="sub">1000 ms</text>`,`待ち時間 ${w} ms で ${fire.length} 回呼ぶ`)+`<p class="say">7 回の入力で、<code>replace()</code> を <b>${fire.length} 回</b>呼ぶ。最後の文字から URL が変わるまで ${w} ms。</p>`};
+  R.addEventListener('input',draw);on(el,'click','[data-d]',()=>{R.value=300;draw()});draw()}});
+
+pat({slug:'reactive-document',name:'Reactive Document',ja:'文の中の数字を動かす',mat:'model',
+def:'説明文の中の数字を読み手が直接変え、その先の文と結論も同時に変わる文書。',
+use:'前提が変わると結論も変わる話。見積もり、再試行、料金、上限の説明。',
+src:['Bret Victor「Explorable Explanations」','https://worrydream.com/ExplorableExplanations/'],ex:'失敗した fetch を、間隔を空けて再試行する',how:'下線の数字を左右にドラッグするか、選んで矢印キーを押す',
+glyph:'<path d="M4 10h66M4 22h18M52 22h18M4 34h66M4 44h40"/><text x="27" y="26">42</text><path d="M26 29h22"/>',
+mount(el){const S={base:[100,50,1000,50],mul:[2,1,4,1],n:[5,2,7,1]};
+  el.innerHTML='<style>.scr{font:600 1.05em var(--mono);color:var(--hot);border-bottom:2px dotted var(--hot);cursor:ew-resize;touch-action:none;padding:2px 4px;user-select:none}</style><p class="pane" style="font-size:18px;line-height:2.1">失敗したら <span class="scr" tabindex="0" role="slider" data-k="base" aria-label="最初の待ち時間"></span> ms 待って、もう一度試す。待ち時間は毎回 <span class="scr" tabindex="0" role="slider" data-k="mul" aria-label="倍率"></span> 倍にする。最大 <span class="scr" tabindex="0" role="slider" data-k="n" aria-label="回数"></span> 回まで試す。全部失敗すると、利用者は待ち時間だけで <b data-sum></b> 待つ。<span data-j></span></p><div data-b style="margin-top:12px"></div>';
+  const draw=()=>{const v=k=>S[k][0];qa(el,'.scr').forEach(s=>{const[a,lo,hi]=S[s.dataset.k];s.textContent=a;s.setAttribute('aria-valuenow',a);s.setAttribute('aria-valuemin',lo);s.setAttribute('aria-valuemax',hi)});
+    const w=Array.from({length:v('n')-1},(_,i)=>v('base')*v('mul')**i),sum=w.reduce((a,b)=>a+b,0),fmt=x=>x>=1000?+(x/1000).toFixed(2)+' 秒':x+' ms';
+    q(el,'[data-sum]').textContent=fmt(sum);q(el,'[data-j]').textContent=sum>10000?'画面の前で待つには長い。':sum>1000?'1 秒を超えるので、「再試行中」と表示する。':'1 秒以内に終わる。';
+    q(el,'[data-b]').innerHTML=w.map((x,i)=>`<div style="display:grid;grid-template-columns:5.5em 1fr;gap:8px;align-items:center;margin:4px 0;font-size:14px"><span>${i+1} 回目の後</span><span style="display:flex;align-items:center;gap:8px"><i style="display:block;height:16px;background:var(--blue);width:${Math.max(1,x/Math.max(...w)*75)}%"></i>${fmt(x)}</span></div>`).join('')};
+  const move=(k,d)=>{const s=S[k];s[0]=Math.max(s[1],Math.min(s[2],s[0]+d*s[3]));draw()};
+  qa(el,'.scr').forEach(s=>{let x=0;s.addEventListener('pointerdown',e=>{x=e.clientX;s.setPointerCapture(e.pointerId)});s.addEventListener('pointermove',e=>{if(!s.hasPointerCapture(e.pointerId))return;const d=Math.trunc((e.clientX-x)/14);if(d){x+=d*14;move(s.dataset.k,d)}});
+    s.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d){e.preventDefault();move(s.dataset.k,d)}})});draw()}});
+
+pat({slug:'simulation',name:'Simulation',ja:'小さく作った仕組みを走らせる',mat:'model',
+def:'仕組みの規則だけを小さなコードで書き、時間を進めて、たまり方や失敗の数を見せる。',
+use:'1 回の処理は簡単でも、たくさん重なると結果が読めないとき。負荷分散、キュー、キャッシュ。',
+src:['Sam Rose「Load Balancing」','https://samwho.dev/load-balancing/'],ex:'リクエストを 4 台のサーバーに配る',how:'配り方を選んで「走らせる」。サーバー 4 だけ遅い',
+glyph:'<rect class="f" x="4" y="19" width="10" height="10"/><path d="M14 24L34 8M14 24L34 24M14 24L34 40"/><rect x="34" y="3" width="10" height="10"/><rect x="34" y="19" width="10" height="10"/><rect x="34" y="35" width="10" height="10"/><rect class="f" x="48" y="5" width="6" height="6"/><rect class="f" x="48" y="21" width="6" height="6"/><rect class="f" x="56" y="21" width="6" height="6"/><rect class="f" x="48" y="37" width="6" height="6"/>',
+mount(el){const SP=[1,1,1,.3],CAP=5;
+  const make=algo=>{let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;return{algo,t:0,next:0,rr:0,q:[[],[],[],[]],done:0,drop:0,rnd}};
+  const tick=(m,dt)=>{m.t+=dt;while(m.t>=m.next){const cost=.4+m.rnd()*1.2;const i=m.algo?m.q.reduce((b,x,j)=>x.length<m.q[b].length?j:b,0):m.rr++%4;if(m.q[i].length<CAP)m.q[i].push({c:cost,l:cost});else m.drop++;m.next+=.3}
+    m.q.forEach((x,i)=>{let b=dt*SP[i];while(b>0&&x[0]){const u=Math.min(b,x[0].l);x[0].l-=u;b-=u;if(x[0].l<=1e-9){x.shift();m.done++}}})};
+  let m=make(0);seg(el,['Round Robin（順番に）','Least Connections（少ない所へ）'],i=>{stop();m=make(i);draw()},0,'配り方');
+  const c=div(el,'ctl');c.innerHTML='<button class="pri" data-r>走らせる</button><button data-f>60 秒分を 2 つとも計算する</button>';const v=div(el),res=div(el,'say');
+  const draw=()=>{v.innerHTML=svg(720,250,bx(10,95,120,54,'分配役',`${m.t.toFixed(1)} 秒`)+SP.map((sp,i)=>{const y=14+i*58;return ln(`M130 122C180 122 180 ${y+20} 236 ${y+20}`)+bx(240,y,130,42,'サーバー '+(i+1),sp<1?'速さ 0.3 倍':'速さ 1 倍',m.q[i].length>=CAP?'bad':'')+Array.from({length:CAP},(_,j)=>{const x=m.q[i][j];return `<rect x="${386+j*40}" y="${y+5}" width="32" height="32" rx="3" fill="none" stroke="var(--line)"/>${x?`<rect x="${386+j*40}" y="${y+5}" width="${32*x.l/x.c}" height="32" rx="3" fill="${j?'var(--blue)':'var(--hot)'}"/>`:''}`}).join('')}).join('')+`<text x="600" y="80">完了 ${m.done} 件</text><text x="600" y="110" style="fill:var(--bad)">破棄 ${m.drop} 件</text>`,`完了 ${m.done} 件、破棄 ${m.drop} 件`)};
+  const R=q(c,'[data-r]'),t=ticker(el,100,()=>{tick(m,.1);draw();if(m.t>=60)stop()});const stop=()=>{t.stop();R.textContent='走らせる'};
+  R.onclick=()=>{if(t.on)stop();else{if(m.t>=60)m=make(m.algo);t.start();R.textContent='止める'}};
+  q(c,'[data-f]').onclick=()=>{const[a,b]=[0,1].map(k=>{const x=make(k);for(let i=0;i<600;i++)tick(x,.1);return x});res.innerHTML=`同じ 60 秒・同じリクエストで、破棄は Round Robin が <b>${a.drop} 件</b>、Least Connections が <b>${b.drop} 件</b>。`};
+  for(let i=0;i<85;i++)tick(m,.1);draw();res.textContent='8.5 秒進めた所から始まる。速さと件数は、差が見えるように決めた値。'}});
+
+pat({slug:'micro-world',name:'Micro-world',ja:'自由に組み替える小さな環境',mat:'model',
+def:'決まった順番のない小さな環境を渡し、読み手が部品を足したり外したりして規則を見つける。',
+use:'部品の組み合わせで結果が変わる仕組み。ルーティング、権限、レイアウト、設定ファイル。',
+src:['Geoffrey Litt「Understanding is the new bottleneck」','https://www.geoffreylitt.com/2026/07/02/understanding-is-the-new-bottleneck'],ex:'Next.js App Router のフォルダを作る',how:'ファイルを足し引きし、起きる出来事を選ぶ',
+glyph:'<rect x="4" y="4" width="66" height="40" rx="3"/><rect x="10" y="10" width="54" height="28" rx="3"/><rect class="h" x="16" y="16" width="42" height="16" rx="3"/><path d="M33 24h8M37 20v8"/>',
+mount(el){const F=['layout','template','error','loading','not-found','page'],have=new Set(['layout','loading','page']);let ev=0;
+  el.innerHTML='<p style="font-size:14px;margin-bottom:6px"><code>app/dashboard/</code> に置くファイル</p><div class="ctl" data-f></div><p style="font-size:14px;margin-bottom:6px">page.tsx で起きること</p>';
+  const W=q(el,'[data-f]');W.innerHTML=F.map(f=>`<button data-n="${f}" aria-pressed="${have.has(f)}">${f}.tsx</button>`).join('');
+  seg(el,['表示できた','データ待ち','例外が出た','notFound() を呼んだ'],i=>{ev=i;draw()},0,'出来事');const v=div(el,'cols');
+  const color={layout:'--blue',template:'--blue',error:'--bad',loading:'--hot','not-found':'--mut',page:'--ok'};
+  const draw=()=>{let inner='';[...F].reverse().filter(f=>have.has(f)).forEach(f=>{inner=`<div style="border:2px solid var(${color[f]});border-radius:6px;padding:8px 10px;margin-top:6px;background:var(--card)"><span class="mono" style="color:var(${color[f]})">${f=='loading'?'&lt;Suspense fallback={loading}&gt;':f=='error'?'&lt;ErrorBoundary fallback={error}&gt;':f=='not-found'?'&lt;NotFoundBoundary&gt;':'&lt;'+f[0].toUpperCase()+f.slice(1)+'&gt;'}</span>${inner}</div>`});
+    let s,c='ok';if(!have.has('page')){s='404。page.tsx がないと、この URL は公開されない。';c='bad'}
+    else if(ev==0)s='page の中身が出る。';
+    else if(ev==1)[s,c]=have.has('loading')?['loading の中身が先に出て、準備ができたら page に替わる。','hot']:['この階層に Suspense がない。親にもなければ、準備ができるまで page は出ない。','bad'];
+    else if(ev==2)[s,c]=have.has('error')?['error の中身が出る。'+(have.has('layout')?'layout は残る。':''),'hot']:['ここでは受け止めない。例外は親フォルダの error.tsx まで上がる。','bad'];
+    else[s,c]=have.has('not-found')?['not-found の中身が出る。','hot']:['親フォルダの not-found.tsx まで上がる。','bad'];
+    v.innerHTML=`<div><p style="font-size:14px">React がくるむ順（外側から）</p>${inner||'<p class="pane">空のフォルダ</p>'}</div><div><p style="font-size:14px">/dashboard を開いた人が見るもの</p><div class="pane" style="margin-top:6px;border-width:2px;border-color:var(--${c=='ok'?'ok':c=='hot'?'hot':'bad'})">${have.has('layout')&&have.has('page')?'<span class="chip">layout の枠</span> ':''}${s}</div></div>`};
+  on(W,'click','button',b=>{const n=b.dataset.n;have.has(n)?have.delete(n):have.add(n);b.setAttribute('aria-pressed',have.has(n));draw()});draw()}});
+
+pat({slug:'place-your-bets',name:'Place Your Bets',ja:'先に予想してから答えを見る',mat:'run',
+def:'結果を見せる前に、読み手に予想を決めてもらう。そのあと本物の結果と並べる。',
+use:'多くの人が間違えて覚えていること。正解が 1 つに決まる話に向く。',
+src:['Nicky Case「4 More Design Patterns」','https://blog.ncase.me/explorable-explanations-4-more-design-patterns/'],ex:'console.log はどの順に出るか',how:'出る順に 4 つ押してから、実行する',
+glyph:'<text x="6" y="22">?</text><path d="M20 18h16"/><rect x="40" y="8" width="28" height="20" rx="3"/><path class="f" d="M50 14l4 4 6-8 2 2-8 10-6-6z"/><path d="M4 40h66" stroke-dasharray="3 4"/>',
+mount(el){const src="console.log('A')\nsetTimeout(() => console.log('B'), 0)\nPromise.resolve().then(() => console.log('C'))\nconsole.log('D')";let g=[];
+  el.innerHTML=code(src)+'<div class="ctl" style="margin-top:12px" data-p></div><div class="ctl"><button class="pri" data-run disabled>実行して確かめる</button><button data-clr>選び直す</button></div><div data-o></div>';
+  const P=q(el,'[data-p]'),O=q(el,'[data-o]'),R=q(el,'[data-run]');P.innerHTML='ABCD'.split('').map(c=>`<button data-c="${c}">${c}</button>`).join('');
+  const draw=()=>{qa(P,'button').forEach(b=>b.disabled=g.includes(b.dataset.c));R.disabled=g.length<4;O.innerHTML=`<p>予想: ${g.map(c=>`<span class="chip">${c}</span>`).join('')||'まだない'}</p>`};
+  on(P,'click','button',b=>{g.push(b.dataset.c);draw()});q(el,'[data-clr]').onclick=()=>{g=[];draw()};
+  R.onclick=()=>{const out=[],log=x=>out.push(x);log('A');setTimeout(()=>{log('B');show()},0);Promise.resolve().then(()=>log('C'));log('D');
+    const show=()=>{const hit=out.join('')==g.join('');O.innerHTML=`<p>予想: ${g.map((c,i)=>`<span class="chip ${c==out[i]?'ok':'bad'}">${c}</span>`).join('')}</p><p>実行: ${out.map(c=>`<span class="chip ok">${c}</span>`).join('')}</p><p class="say">${hit?'<span class="good">当たり。</span>':'<span class="ng">外れ。</span>'} 同期の A と D が先に出る。次に microtask の C、最後に timer の B が出る。</p>`}};draw()}});
+
+pat({slug:'puzzle-it-out',name:'Puzzle It Out',ja:'条件を満たす答えを自分で作る',mat:'model',
+def:'目標だけを渡し、答えを読み手が作る。1 文字変えるたびに、どの条件を満たしたかを見せる。',
+use:'書けるようになってほしいとき。正規表現、CSS、SQL、型など、答えが何通りもあるもの。',
+src:['Nicky Case「4 More Design Patterns」','https://blog.ncase.me/explorable-explanations-4-more-design-patterns/'],ex:'YYYY-MM-DD だけに一致する正規表現',how:'欄を書き換えて、6 行すべてを ○ にする',
+glyph:'<path d="M8 8h22v8a5 5 0 1 1 0 10v14H8z"/><path class="h" d="M44 8h24v32H44V26a5 5 0 1 0 0-10z"/>',
+mount(el){const T=[['2026-12-24',1],['1999-01-05',1],['2026-2-4',0],['24-12-2026',0],['2026-12-24T09:00',0],['on 2026-12-24',0]];
+  el.innerHTML='<label class="f" style="margin-bottom:12px">正規表現<input id="pz-re" type="text" value="\\d+-\\d+-\\d+" spellcheck="false" autocomplete="off"></label><div data-v></div><details style="margin-top:12px;font-size:15px"><summary>手がかり</summary>桁数は <code>{4}</code> のように書く。行の始まりは <code>^</code>、終わりは <code>$</code>。</details>';
+  const I=q(el,'input'),draw=()=>{let re,err='';try{re=new RegExp(I.value)}catch(e){err=e.message}
+    const r=T.map(([s,w])=>{const m=re&&s.match(re);return[s,w,!!m,m]}),ok=re?r.filter(x=>x[1]==x[2]).length:0;
+    q(el,'[data-v]').innerHTML=err?`<p class="ng">${esc(err)}</p>`:`<table><tr><th>文字列<th>目標<th>判定</tr>${r.map(([s,w,h,m])=>`<tr><td class="mono">${h?esc(s.slice(0,m.index))+'<mark style="background:var(--hotbg);color:var(--hot)">'+esc(m[0])+'</mark>'+esc(s.slice(m.index+m[0].length)):esc(s)}<td>${w?'一致する':'一致しない'}<td class="${w==h?'good':'ng'}">${w==h?'○':'×'}</tr>`).join('')}</table><p class="say">${ok==6?'<span class="good">6 / 6。解けた。</span>':`${ok} / 6 行を満たした。`}</p>`};
+  I.addEventListener('input',draw);draw()}});
+
+pat({slug:'parsons-problem',name:'Parsons Problem',ja:'ばらばらのコードを並べ直す',mat:'src',
+def:'正しいコードを行ごとにばらし、読み手が順番を戻す問題。1 行も書かなくてよい。',
+use:'処理の順番そのものが大事なコード。書く前の練習に向く。',
+src:['Dale Parsons, Patricia Haden（2006）','https://en.wikipedia.org/wiki/Parsons_problem'],ex:'debounce を組み立てる',how:'矢印で行を動かし、「確かめる」を押す',
+glyph:'<rect x="4" y="4" width="46" height="8" rx="2"/><rect class="h" x="12" y="18" width="46" height="8" rx="2"/><rect x="4" y="32" width="46" height="8" rx="2"/><path d="M66 38V10M62 14l4-5 4 5"/>',
+mount(el){const A=['function debounce(fn, wait) {','  let timer','  return (...args) => {','    clearTimeout(timer)','    timer = setTimeout(() => fn(...args), wait)','  }','}'];let o=[2,0,4,1,6,3,5];
+  const v=div(el),c=div(el,'ctl');c.style.marginTop='12px';c.innerHTML='<button class="pri" data-ck>確かめる</button><button data-ans>答えを見る</button>';const s=div(el,'say');
+  const draw=(mark=-1,foc)=>{v.innerHTML=o.map((k,i)=>`<div style="display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;margin:4px 0"><code class="pane scroll" style="padding:9px 12px;white-space:pre;${i==mark?'border-color:var(--bad);background:var(--badbg)':''}">${paint(A[k])}</code><button data-u="${i}" aria-label="${i+1} 行目を上へ" ${i?'':'disabled'}>↑</button><button data-n="${i}" aria-label="${i+1} 行目を下へ" ${i<6?'':'disabled'}>↓</button></div>`).join('');if(foc)q(v,foc)?.focus()};
+  on(v,'click','button',b=>{const i=+(b.dataset.u??b.dataset.n),j=b.dataset.u!=null?i-1:i+1;[o[i],o[j]]=[o[j],o[i]];s.textContent='';draw(-1,b.dataset.u!=null?`[data-u="${j}"]`:`[data-n="${j}"]`)});
+  q(c,'[data-ck]').onclick=()=>{const k=o.findIndex((x,i)=>x!=i);draw(k);s.innerHTML=k<0?'<span class="good">正しい順番になった。</span>':`<span class="ng">${k+1} 行目が違う。</span> ${k==0?'関数の宣言から始める。':k==1?'timer は、返す関数の外に置く。':k<=4?'前の予約を消してから、次を予約する。':'かっこは内側から閉じる。'}`};
+  q(c,'[data-ans]').onclick=()=>{o=[0,1,2,3,4,5,6];draw();s.textContent='timer を外側に置くので、次の呼び出しから前の予約を消せる。'};draw()}});
+
+pat({slug:'quiz',name:'Quiz',ja:'選んだ直後に理由を返す確認問題',mat:'src',
+def:'説明の最後に置く選択問題。選んだ瞬間に正誤と理由を返す。点数は記録しない。',
+use:'読んだつもりを防ぐとき。Codebook では、理解したかどうかは読み手が決める。',
+src:['explain-diff-html',LS],ex:'金額を 100 倍する行の落とし穴',how:'答えを 1 つ選ぶ',
+glyph:'<circle cx="10" cy="10" r="5"/><circle class="f" cx="10" cy="24" r="5"/><circle cx="10" cy="38" r="5"/><path d="M22 10h46M22 24h34M22 38h40"/>',
+mount(el){const cents=19.99*100,Q=[{h:'<code>actions.ts:80</code> の <code>const amountInCents = amount * 100</code>。<code>amount</code> が <code>19.99</code> のとき、値は？',o:['1999',String(cents),'"1999"'],a:1,y:[`この画面で計算すると ${cents} になる。2 進数の小数では 19.99 を正確に表せない。`,`正しい。<code>invoices.amount</code> は <code>integer</code> 列。実際に入れると、PostgreSQL は <code>invalid input syntax for type integer</code> で拒否した。<code>Math.round()</code> が要る。`,'number どうしの掛け算なので、文字列にはならない。']},
+   {h:'<code>[10, 9, 1].sort()</code> の結果は？',o:['[1, 9, 10]',JSON.stringify([10,9,1].sort()).replaceAll(',',', '),'エラー'],a:1,y:['比較関数がないと、数の大小では並べない。','正しい。<code>sort()</code> は要素を文字列にして比べる。"10" は "9" より前に来る。','エラーは出ない。だから気づきにくい。']}];
+  el.innerHTML=Q.map((x,i)=>`<div class="pane" style="margin-bottom:12px" data-q="${i}"><p style="margin-bottom:10px">${x.h}</p><div class="ctl">${x.o.map((t,j)=>`<button data-j="${j}"><code>${esc(t)}</code></button>`).join('')}</div><p class="say" style="margin:0" aria-live="polite"></p></div>`).join('');
+  on(el,'click','[data-j]',b=>{const w=b.closest('[data-q]'),x=Q[+w.dataset.q],j=+b.dataset.j;qa(w,'button').forEach(z=>z.setAttribute('aria-pressed',z==b));q(w,'.say').innerHTML=(j==x.a?'<span class="good">○</span> ':'<span class="ng">×</span> ')+x.y[j]})}});
+
+pat({slug:'scenario-switch',name:'Scenario Switch',ja:'正常と失敗を切り替える',mat:'run',
+def:'同じコードと図のまま条件だけを切り替え、通る道と結果の違いを見せる。',
+use:'失敗したときの動きを説明するとき。正常な道だけの説明では見えない分岐が分かる。',
+src:['irfanalimd/explainer「Scenarios」','https://github.com/irfanalimd/explainer'],ex:'fetch が失敗する 3 つの形',how:'条件を切り替えて、光る行を比べる',
+glyph:'<path d="M4 24h20M24 24C34 24 34 8 46 8h22M24 24c10 0 10 16 22 16h12" /><path d="M60 35l8 9M68 35l-8 9"/><circle class="f" cx="24" cy="24" r="4"/>',
+mount(el){const src="async function load(url) {\n  try {\n    const res = await fetch(url, { signal: AbortSignal.timeout(3000) })\n    if (!res.ok) return { error: `HTTP ${res.status}` }\n    return { data: await res.json() }\n  } catch (e) {\n    return { error: e.name }\n  }\n}";
+  const S=[['200 が返る',[3,4,5],'{ data: … }','ok','200 + JSON','',0],['500 が返る',[3,4],"{ error: 'HTTP 500' }",'bad','500','fetch は例外を出さない。<code>res.ok</code> を見ないと、500 を成功として扱ってしまう。',0],['3 秒を過ぎる',[3,6,7],"{ error: 'TimeoutError' }",'bad','返事が来ない','待つのをやめるのはブラウザ側。サーバーの処理は続いているかもしれない。',1],['ネットワークがない',[3,6,7],"{ error: 'TypeError' }",'bad','届かない','名前が <code>TypeError</code> なので、コードの間違いと見分けにくい。',2]];
+  const draw=i=>{const s=S[i];v.innerHTML=svg(700,120,bx(10,34,150,50,'ブラウザ','load(url)')+bx(540,34,150,50,'サーバー','/api/items',s[6]==2?'dim':'')+ln('M160 48H'+(s[6]==2?330:536),'GET',s[6]==2?245:348,40,s[6]==2?'bad':'')+(s[6]?`<path d="M340 36l22 24M362 36l-22 24" stroke="var(--bad)" stroke-width="3"/><text x="351" y="92" text-anchor="middle" style="fill:var(--bad)">${s[4]}</text>`:ln('M540 70H164',s[4],350,92,i?'bad':'on')),s[0])+code(src,{cls:n=>s[1].includes(n)?'hl':'dim'})+`<p class="say">結果 <span class="chip ${s[3]}">${esc(s[2])}</span> ${s[5]}</p>`};
+  seg(el,S.map(s=>s[0]),draw,0,'条件');const v=div(el);draw(0)}});
+/* ---------- 時間を追う ---------- */
+group('time','時間を追う','1 つずつ進めて、順番・変化・そのときの値を見る。');
+pat({slug:'scene-player',name:'Scene Player',ja:'場面を 1 つずつ進める',mat:'src',
+def:'1 枚の図を場面に分け、ボタンで進める。1 場面につき、変わることと文は 1 つだけ。',
+use:'登場するものは同じで、やり取りだけが変わる話。全部を一度に描くと矢印が多すぎるとき。',
+src:['visual-explainer「Stepper and scene player」',VE+'motion.md'],ex:'ブラウザが ETag で同じファイルを確かめ直す',how:'「次へ」で 5 場面を進める',
+glyph:'<rect x="4" y="6" width="28" height="22" rx="2"/><rect class="h" x="22" y="12" width="28" height="22" rx="2"/><path class="f" d="M56 14l14 9-14 9z"/><path d="M4 42h66"/><circle class="f" cx="30" cy="42" r="4"/>',
+mount(el){const S=[['GET /app.css','','手元に何もないので、普通に取りに行く。',''],['','200 OK・ETag: "v1"・max-age=60','本体と一緒に、版を表す ETag が届く。ブラウザは両方を保存する。','app.css "v1"'],['','','60 秒以内にもう一度使う。ブラウザは通信せず、保存した物を使う。','app.css "v1"（新しい）'],['GET /app.css・If-None-Match: "v1"','','60 秒を過ぎた。「v1 から変わったか」だけを聞く。','app.css "v1"（古い）'],['','304 Not Modified（本体なし）','変わっていない。本体を送り直さず、保存した物をまた使う。','app.css "v1"（新しい）']];
+  player(el,5,(i,v)=>{const[a,b,t,c]=S[i];v.innerHTML=svg(720,195,bx(20,20,190,150,'','').replace(/<text.*?<\/text>/,'')+`<text x="115" y="58" text-anchor="middle" font-weight="600">ブラウザ</text>`+(c?`<g class="bx ${i==2?'on':'fill'}"><rect x="34" y="90" width="162" height="56" rx="4"/><text x="115" y="113">保存済み</text><text class="sub" x="115" y="133">${esc(c)}</text></g>`:'<rect x="34" y="90" width="162" height="56" rx="4" fill="none" stroke="var(--line)" stroke-dasharray="5 5"/><text class="sub" x="115" y="122" text-anchor="middle">空</text>')+bx(560,30,140,150,'サーバー','版は "v1"')+(a?ln('M214 80H556',a,385,70,'on'):'')+(b?ln('M556 135H214',b,385,125,'on'):'')+(i==2?'<text x="385" y="110" text-anchor="middle" class="sub">通信なし</text>':''),t)+`<p class="say">${t}</p>`},{start:3,ms:2200})}});
+
+pat({slug:'code-step-tour',name:'Code Step Tour',ja:'ファイル一覧と呼び出し順を一緒に進める',mat:'src',
+def:'左にファイル一覧、中央に呼び出しの列、下に実行する関数を置く。1 回押すと矢印が 1 本進む。',
+use:'1 つの操作が複数のファイルを通るとき。「どのファイルの何行目か」まで答える。',
+src:['laststance/skills「code-step-tour」',LS],ex:'nextjs-dashboard の請求書検索',how:'「次へ」を押すか、左のファイル名を選ぶ',
+glyph:'<path d="M6 6h14M10 15h14M10 24h14M6 33h14M10 42h14"/><path d="M36 4v40M52 4v40M68 4v40" stroke-dasharray="3 3"/><path d="M36 14h14M52 26h14M66 38H38"/>',
+mount(el){const F=['app/ui/search.tsx','app/dashboard/invoices/page.tsx','app/ui/invoices/table.tsx','app/lib/data.ts','db/index.ts'],A=['利用者','Search','Page','InvoicesTable','data.ts','PostgreSQL'];
+  const S=[[0,1,'文字を入力',0,'onChange',29,'onChange={(e) => {\n  handleSearch(e.target.value)\n}}'],[1,1,'300 ms 待つ',0,'useDebouncedCallback',10,'const handleSearch = useDebouncedCallback((term: string) => {'],[1,2,'URL を変える',0,'replace',18,'replace(`${pathname}?${params.toString()}`)'],[2,4,'ページ数を聞く',1,'fetchInvoicesPages',25,'const totalPages = await fetchInvoicesPages(query)'],[2,3,'query を渡す',1,'<Table>',36,'<Table query={query} currentPage={currentPage} />'],[3,4,'6 件ぶん頼む',2,'fetchFilteredInvoices',15,'const invoices = await fetchFilteredInvoices(query, currentPage)'],[4,5,'SELECT',3,'db.select',129,'const data = await db'],[5,3,'行を返す',3,'data.map',154,'return data.map((row) => ({']];
+  const pl=player(el,S.length,(i,v)=>{const X=k=>52+k*99;v.innerHTML=`<div class="two"><ul style="list-style:none;margin:0;padding:0;font-size:13px">${F.map((f,k)=>{const st=S.findIndex(s=>s[3]==k);return `<li style="padding:2px 0">${st<0?`<span class="mono" style="padding:9px 8px;display:block;color:var(--mut)">${f}</span>`:`<button data-g="${st}" class="mono" style="width:100%;text-align:left;font-size:12.5px;padding:6px 8px;overflow-wrap:anywhere;${S[i][3]==k?'background:var(--hotbg);border-color:var(--hot);color:var(--hot)':'border-color:var(--line)'}">${f}</button>`}</li>`}).join('')}</ul><div>${svg(600,330,A.map((a,k)=>`<line class="life" x1="${X(k)}" y1="40" x2="${X(k)}" y2="322"/>`+bx(X(k)-47,8,94,30,a,'',[S[i][0],S[i][1]].includes(k)?'on':'')).join('')+S.slice(0,i+1).map((s,k)=>{const y=70+k*34,c=k==i?'on':'';return s[0]==s[1]?ln(`M${X(s[0])} ${y-6}h34v14h-30`,s[2],X(s[0])+84,y+5,c):ln(`M${X(s[0])} ${y}H${X(s[1])+(s[1]>s[0]?-3:3)}`,s[2],(X(s[0])+X(s[1]))/2,y-6,c)}).join(''),S[i][2],480)}</div></div><p style="margin:10px 0 6px;font-size:14px"><b>${esc(S[i][4])}</b> <code>${F[S[i][3]]}:${S[i][5]}</code></p>${code(S[i][6],{from:S[i][5]})}`},{start:5,ms:2000});
+  on(el,'click','[data-g]',b=>pl.go(+b.dataset.g))}});
+
+pat({slug:'state-machine-replay',name:'State Machine Replay',ja:'出来事を 1 つずつ起こして状態を動かす',mat:'run',
+def:'状態と矢印を全部描いておき、出来事を 1 つ起こすたびに、通った矢印と今の状態を光らせる。',
+use:'「この状態では何ができないか」を伝えるとき。接続、ジョブ、再生、フォームの送信。',
+src:['visual-explainer「Replay: states and events」',VE+'motion.md'],ex:'WebSocket の readyState',how:'今の状態で起こせる出来事だけ押せる',
+glyph:'<circle cx="12" cy="24" r="8"/><circle class="f" cx="38" cy="24" r="8"/><circle cx="64" cy="24" r="6"/><path d="M20 24h8M46 24h10M38 16C38 4 12 4 12 15"/>',
+mount(el){const N=['CONNECTING','OPEN','CLOSING','CLOSED'],P=[[20,90],[200,20],[390,90],[560,90]],E=[['open イベント',0,1],['close() を呼ぶ',0,2],['接続に失敗',0,3],['close() を呼ぶ',1,2],['通信が切れた',1,3],['close イベント',2,3],['new WebSocket()',3,0]];
+  const D={'0-1':['M90 90C110 62 150 42 196 42',96,48],'0-2':['M150 113H386',268,106],'0-3':['M85 136C120 215 560 215 620 140',352,212],'1-2':['M330 48C390 48 430 62 440 86',492,68],'1-3':['M330 32C480 12 610 30 624 86',540,20],'2-3':['M520 113H556',538,106],'3-0':['M650 136C640 262 60 262 50 140',352,252]};let h=[[null,0]];
+  const v=div(el),c=div(el,'ctl');c.style.marginTop='12px';const lg=div(el,'pane mono scroll');
+  const draw=()=>{const s=h.at(-1)[1],last=h.length>1?`${h.at(-2)[1]}-${s}`:'';
+    v.innerHTML=svg(720,265,Object.entries(D).map(([k,[d,x,y]])=>ln(d,k=='2-3'?'':E.find(e=>e[1]+'-'+e[2]==k)[0],x,y,k==last?'on':'')).join('')+N.map((n,i)=>bx(...P[i],130,46,n,'readyState '+i,i==s?'on':'')).join(''),'今は '+N[s]);
+    c.innerHTML=E.filter(e=>e[1]==s).map(e=>`<button class="pri" data-e="${E.indexOf(e)}">${e[0]}</button>`).join('')+`<button data-b ${h.length<2?'disabled':''}>1 つ戻す</button>`;
+    lg.innerHTML=h.map(([e,t],i)=>i?`${i}. ${esc(e)} → <b>${N[t]}</b>`:`0. 始まり <b>${N[t]}</b>`).join('<br>')};
+  on(c,'click','button',b=>{if(b.dataset.e){const e=E[b.dataset.e];h.push([e[0],e[2]])}else h.pop();draw();q(c,'button:not(:disabled)')?.focus({preventScroll:true})});draw()}});
+
+pat({slug:'time-scrubber',name:'Time Scrubber',ja:'つまみで過去のどの時点へも移る',mat:'run',
+def:'実行中の状態を全部記録し、つまみを動かして前にも後ろにも移る。',
+use:'「どこでおかしくなったか」を探すとき。Codebook の Learning replay はこの型。',
+src:['Bret Victor「Up and Down the Ladder of Abstraction」','https://worrydream.com/LadderOfAbstraction/'],ex:'挿入ソートの全部の動き',how:'つまみを左右に動かす',
+glyph:'<path d="M4 38h66"/><circle class="f" cx="44" cy="38" r="5"/><path d="M8 28V18M18 28V8M28 28V14M38 28V22M48 28V4M58 28V16M68 28V10"/>',
+mount(el){const a=[5,2,8,1,9,3],S=[{a:[...a],t:'始まり',m:[]}];let mv=0;for(let i=1;i<a.length;i++){for(let j=i;j>0;j--){const sw=a[j-1]>a[j];S.push({a:[...a],t:`a[${j-1}] = ${a[j-1]} と a[${j}] = ${a[j]} を比べる`,m:[j-1,j],mv});if(!sw)break;[a[j-1],a[j]]=[a[j],a[j-1]];mv++;S.push({a:[...a],t:`大きいほうが左にあるので、入れ替える（${mv} 回目）`,m:[j-1,j],w:1,mv})}}S.push({a:[...a],t:`終わり。入れ替えは ${mv} 回`,m:[],mv});
+  player(el,S.length,(i,v)=>{const s=S[i];v.innerHTML=svg(620,180,s.a.map((x,k)=>{const h=x*13,c=s.m.includes(k);return `<rect x="${20+k*98}" y="${150-h}" width="80" height="${h}" fill="${c?'var(--hot)':'var(--blue)'}" ${s.w&&c?'':'opacity=".75"'}/><text x="${60+k*98}" y="${142-h}" text-anchor="middle" font-weight="600">${x}</text><text class="sub" x="${60+k*98}" y="170" text-anchor="middle">a[${k}]</text>`}).join(''),s.t,420)+`<p class="say">${s.t}</p>`},{ms:550,start:6})}});
+
+pat({slug:'trace-table',name:'Trace Table',ja:'1 周ごとの変数を表にする',mat:'run',
+def:'ループの 1 周を表の 1 行にし、変数の値と条件の結果を列に並べる。',
+use:'ループや再帰で、値がどう縮むか・増えるかを確かめるとき。紙でも書ける。',
+src:['laststance/skills「deep-trace」',LS],ex:'二分探索',how:'探す値を変え、表の行を選ぶ',
+glyph:'<rect x="4" y="4" width="66" height="40" rx="2"/><path d="M4 14h66M22 4v40M40 4v40M56 4v40M4 24h66M4 34h66"/><rect class="h" x="4" y="24" width="66" height="10"/>',
+mount(el){const A=[3,8,12,17,21,28,34,40,55];let T=55,sel=0;const v=div(el);const run=t=>{let lo=0,hi=A.length-1,r=[];while(lo<=hi){const m=(lo+hi)>>1,c=A[m]==t?'一致':A[m]<t?'小さい → lo = mid + 1':'大きい → hi = mid - 1';r.push({lo,hi,m,c});if(A[m]==t)break;A[m]<t?lo=m+1:hi=m-1}return r};
+  const draw=()=>{const r=run(T);sel=Math.min(sel,r.length-1);const s=r[sel];v.innerHTML=`<div style="display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin-bottom:12px">${A.map((x,i)=>`<div style="text-align:center;padding:8px 0;border-radius:4px;font:600 15px var(--mono);border:1px solid var(--line);${i==s.m?'background:var(--hotbg);color:var(--hot);border-color:var(--hot)':i>=s.lo&&i<=s.hi?'background:var(--fill)':'opacity:.4'}">${x}</div>`).join('')}</div><div class="scroll"><table><tr><th>周<th class="num">lo<th class="num">hi<th class="num">mid<th class="num">a[mid]<th>${T} と比べると</tr>${r.map((x,i)=>`<tr data-r="${i}" tabindex="0" style="cursor:pointer" class="${i==sel?'on':''}"><td>${i+1}<td class="num">${x.lo}<td class="num">${x.hi}<td class="num">${x.m}<td class="num">${A[x.m]}<td>${x.c}</tr>`).join('')}</table></div><p class="say">${r.at(-1).c=='一致'?`${r.length} 周で見つかる。`:`${r.length} 周で lo が hi を追い越す。${T} はない。`}</p>`};
+  const g=seg(el,['55 を探す','8 を探す','20 を探す（ない）'],i=>{T=[55,8,20][i];sel=0;draw()});el.prepend(g);const pick=t=>{sel=+t.dataset.r;draw();q(v,`[data-r="${sel}"]`).focus({preventScroll:true})};on(v,'click','[data-r]',pick);on(v,'keydown','[data-r]',(t,e)=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(t)}});draw()}});
+
+pat({slug:'call-stack-heap-diagram',name:'Call Stack + Heap Diagram',ja:'変数と、指しているオブジェクトを描く',mat:'run',
+def:'左に関数の変数、右にオブジェクトを置き、参照を矢印でつなぐ。1 行実行するたびに描き直す。',
+use:'コピーと参照の違い、意図しない書き換え、クロージャを説明するとき。',
+src:['Python Tutor','https://pythontutor.com/'],ex:'同じオブジェクトを指す 2 つの変数',how:'「次へ」で 1 行ずつ実行する',
+glyph:'<rect x="4" y="6" width="26" height="36" rx="2"/><path d="M4 18h26M4 30h26"/><circle cx="60" cy="14" r="9"/><circle cx="60" cy="36" r="9"/><path d="M24 12h25M24 24l27-7M24 36h25"/>',
+mount(el){const src="const a = { n: 1 }\nconst b = a\nconst c = { ...a }\nb.n = 2\nconsole.log(a.n, c.n)";
+  player(el,6,(i,v)=>{const n1=i>=4?2:1,has=[i>=1,i>=2,i>=3];v.innerHTML=`<div class="cols">${code(src,{cls:n=>n==i?'hl':n>i?'dim':''})}<div>${svg(400,230,bd(6,6,130,190,'変数')+bd(230,6,160,190,'オブジェクト')+['a','b','c'].map((x,k)=>has[k]?bx(24,40+k*50,90,36,x,'',i==k+1?'on':''):'').join('')+(has[0]?bx(256,46,110,48,`{ n: ${n1} }`,'',i==4?'on':'fill'):'')+(has[2]?bx(256,132,110,48,'{ n: 1 }','',i==3?'on':'fill'):'')+(has[0]?ln('M114 58H252','',0,0,i==1?'on':''):'')+(has[1]?ln('M114 108C170 108 190 84 252 80','',0,0,i==2||i==4?'on':''):'')+(has[2]?ln('M114 158H252','',0,0,i==3?'on':''):''),'変数とオブジェクト',340)}</div></div><p class="say">${['まだ何も実行していない。','オブジェクトを 1 つ作り、a から指す。','b も同じオブジェクトを指す。コピーはしていない。','{ ...a } は新しいオブジェクトを作る。c だけが別の物を指す。','b を通して書き換える。a から見ても 2 になる。','出力は <b>2 1</b>。c は別の物なので 1 のまま。'][i]}</p>`},{ms:1600,start:4})}});
+
+pat({slug:'carry',name:'運搬型',ja:'1 つの値が、手順を通って変わる',mat:'run',
+def:'具体的な値を 1 つだけ選び、処理を通るたびに形と型がどう変わるかを追う。',
+use:'変換が続く処理。フォーム → 検査 → 計算 → 保存 → 表示。専門外の人にも伝わる。',
+src:['musoukun/skills「animated-arch-diagram」の運搬型','https://github.com/musoukun/skills'],ex:'入力した金額が、保存されて画面に戻るまで',how:'金額を選んで「次へ」。19.99 では途中で止まる',
+glyph:'<path d="M4 34h66"/><rect x="6" y="20" width="12" height="12"/><path d="M24 26h6"/><circle cx="42" cy="26" r="7"/><path d="M53 26h5"/><path class="f" d="M66 19l6 13H60z"/>',
+mount(el){let raw='120';const g=seg(el,['120','19.99','0'],i=>{raw=['120','19.99','0'][i];go()},0,'金額'),b=div(el);
+  const go=()=>{const n=Number(raw),c=n*100,bad1=!(n>0),bad2=!Number.isInteger(c);
+    const S=[['FormData',JSON.stringify(raw),'string','type="number" の入力でも、値は文字列で届く。','actions.ts:68'],['zod',bad1?'×':String(n),'number',bad1?'gt(0) を満たさない。ここで止まり、「Please enter an amount greater than $0.」を返す。':'z.coerce.number() が数に変える。','actions.ts:48'],['計算',String(c),'number',bad2?'100 倍したら、整数でなくなった。':'セントに直す。小数を持たずに済む。','actions.ts:80'],['PostgreSQL',bad2?'×':String(c),'integer',bad2?`integer 列は ${c} を拒否する。画面には「Database Error: Failed to Create Invoice.」が出る。`:'integer 列に入る。','db/schema.ts:36'],['画面',bad2?'':(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'}),'string','formatCurrency() が 100 で割り、記号を付ける。','utils.ts:3']].slice(0,bad1?2:bad2?4:5);
+    player(b,S.length,(i,v)=>{const all=['FormData','zod','計算','PostgreSQL','画面'],stop=S[i][1]=='×';
+      v.innerHTML=svg(720,150,`<path d="M20 112H700" stroke="var(--line)" stroke-width="2"/>`+all.map((a,k)=>`<circle cx="${80+k*140}" cy="112" r="8" fill="${k<=i?(k==i&&stop?'var(--bad)':'var(--hot)'):'var(--card)'}" stroke="var(--blue)"/><text x="${80+k*140}" y="142" text-anchor="middle">${a}</text>`).join('')+S.slice(0,i+1).map((s,k)=>`<g class="bx ${k==i?(stop?'bad':'on'):'dim'}"><rect x="${14+k*140}" y="34" width="132" height="48" rx="5"/><text x="${80+k*140}" y="56" class="mono" font-weight="600" style="font-size:${s[1].length>12?11:14}px">${esc(s[1])}</text><text class="sub" x="${80+k*140}" y="74">${k==i&&stop?'止まる':s[2]}</text></g>`).join(''),S[i][3])+`<p class="say">${S[i][3]} <code>${S[i][4]}</code></p>`},{start:Math.min(2,S.length-1),ms:2000})};go()}});
+
+pat({slug:'flow-dots',name:'Flow Dots',ja:'流れる点の数で、割合を見せる',mat:'run',
+def:'構成図の線の上に点を流す。点の数の比を、実際の割合に合わせる。',
+use:'どの道に多く流れるかを伝えるとき。キャッシュの当たり、A/B の配分、キューの偏り。',
+src:['visual-explainer「Flow dots」',VE+'diagrams.md'],ex:'キャッシュが当たる割合と、DB への問い合わせ',how:'割合を変えて「流す」',
+glyph:'<rect x="3" y="17" width="14" height="14" rx="2"/><rect x="31" y="17" width="14" height="14" rx="2"/><rect x="58" y="17" width="13" height="14" rx="2"/><path d="M17 24h14M45 24h13"/><circle class="f" cx="22" cy="24" r="2.6"/><circle class="f" cx="28" cy="24" r="2.6"/><circle class="f" cx="51" cy="24" r="2.6"/>',
+mount(el){el.innerHTML='<div class="ctl"><label for="fd-h">当たる割合</label><input id="fd-h" type="range" min="0" max="100" step="5" value="80"><output></output><button class="pri" data-r>流す</button></div><div data-v></div><p class="say"></p>';
+  const R=q(el,'input'),V=q(el,'[data-v]'),B=q(el,'[data-r]');let n=0,hit=0,dots=[],raf=0,t0=0,acc=0,vis=true;
+  const step=dt=>{acc+=dt;while(acc>.12){acc-=.12;n++;const h=Math.round(n*R.value/100)>Math.round((n-1)*R.value/100);if(h)hit++;dots.push({x:70,m:!h,d:1})}dots.forEach(d=>{d.x+=d.d*dt*260;if(!d.m&&d.x>352)d.d=-1;if(d.m&&d.x>648)d.d=-1});dots=dots.filter(d=>d.x>=70)};
+  const paintDots=()=>{q(V,'[data-dots]').innerHTML=dots.map(d=>`<circle cx="${d.x}" cy="${d.d>0?78:92}" r="5" fill="var(--${d.m?'hot':'blue'})"/>`).join('');count()};
+  const draw=()=>{const h=R.value/100;q(el,'output').textContent=R.value+' %';V.innerHTML=svg(720,170,ln('M130 78H286','GET',208,68)+`<g class="ln"><path d="M414 78H582" marker-end="@m" style="stroke-width:${1.5+(1-h)*5}"/><text x="498" y="64">外れたときだけ</text></g>`+'<g data-dots></g>'+bx(10,52,120,54,'アプリ')+bx(290,52,124,54,'Redis','キャッシュ')+bx(586,52,124,54,'PostgreSQL')+`<text class="sub" x="352" y="140" text-anchor="middle" data-a></text><text class="sub" x="648" y="140" text-anchor="middle" data-b></text>`,`キャッシュが ${R.value} % 当たる`);
+    q(el,'.say').innerHTML=`毎秒 1,000 件のうち、PostgreSQL に届くのは <b>${Math.round(1000*(1-h))} 件</b>。当たる割合が 90 % から 80 % に下がると、届く数は 2 倍になる。`;for(let i=0;i<60;i++)step(1/30);paintDots()};
+  const count=()=>{q(V,'[data-a]').textContent=`当たり ${hit}`;q(V,'[data-b]').textContent=`届いた ${n-hit}`};
+  const loop=t=>{if(!raf)return;const dt=Math.min(.05,(t-t0)/1000);t0=t;if(vis){step(dt);paintDots()}raf=requestAnimationFrame(loop)};
+  new IntersectionObserver(([e])=>vis=e.isIntersecting).observe(el);
+  B.onclick=()=>{if(raf){cancelAnimationFrame(raf);raf=0;B.textContent='流す'}else{B.textContent='止める';t0=performance.now();raf=requestAnimationFrame(loop)}};R.addEventListener('input',()=>{n=hit=0;dots=[];draw()});draw()}});
+
+pat({slug:'scrollytelling',name:'Scrollytelling',ja:'スクロールに合わせて図が進む',mat:'src',
+def:'図を画面に固定し、横の文をスクロールすると、今読んでいる段落に合わせて図が変わる。',
+use:'上から下へ 1 本道で読ませたい長い説明。Wiki のページに向く。',
+src:['The Pudding「Easier Scrollytelling with Position Sticky」','https://pudding.cool/process/scrollytelling-sticky/'],ex:'https の URL を開いて、最初の 1 バイトが届くまで',how:'枠の中をスクロールする',
+glyph:'<rect class="h" x="4" y="8" width="32" height="32" rx="2"/><path d="M44 6h26M44 14h26M44 22h18M44 34h26M44 42h20"/><path d="M20 16v16M15 27l5 5 5-5"/>',
+mount(el){const S=[['DNS','名前を IP アドレスに変える。前に聞いた答えが残っていれば、この往復はない。','example.com は？','203.0.113.7'],['TCP','接続を作る。1 往復かかる。','SYN','SYN-ACK'],['TLS 1.3','鍵を決めて、相手を確かめる。もう 1 往復。','ClientHello','ServerHello + 証明書'],['HTTP','ここで初めて、ページを頼む。1 往復して、最初の 1 バイトが届く。','GET /','200 OK']];
+  el.innerHTML=`<div class="pane" data-s tabindex="0" style="height:360px;overflow-y:auto;padding:0;position:relative"><div class="sct"><div data-g></div><div>${S.map((s,i)=>`<section data-i="${i}" style="min-height:${i==3?356:280}px;padding-top:34px"><h4 style="font:600 19px var(--head);margin:0 0 6px">${s[0]}</h4><p style="font-size:15px">${s[1]}</p></section>`).join('')}</div></div></div>`;
+  const G=q(el,'[data-g]'),box=q(el,'[data-s]');let cur=-1;const draw=k=>{if(k==cur)return;cur=k;G.innerHTML=svg(360,352,`<line class="life" x1="60" y1="36" x2="60" y2="328"/><line class="life" x1="300" y1="36" x2="300" y2="328"/>`+bx(6,4,108,32,'ブラウザ')+bx(241,4,118,32,k==0?'DNS':'DNS / サーバー')+S.slice(0,k+1).map((s,i)=>{const y=62+i*68,c=i==k?'on':'dim';return ln(`M60 ${y}L296 ${y+16}`,s[2],180,y-1,c)+ln(`M300 ${y+24}L64 ${y+40}`,s[3],180,y+47,c)}).join('')+`<text x="180" y="346" text-anchor="middle" font-weight="600">ここまで ${k+1} 往復</text>`,S[k][0],10)};
+  box.addEventListener('scroll',()=>{const t=box.scrollTop+(G.offsetWidth>box.clientWidth*.8?G.offsetHeight+70:140),k=qa(el,'[data-i]').findLastIndex(s=>s.offsetTop<=t);draw(Math.max(0,k))},{passive:true});draw(0)}});
+
+pat({slug:'operation-state-chain',name:'動作イメージ',ja:'操作と、その後の状態を縦につなぐ',mat:'run',
+def:'状態 → 操作 → 次の状態、を 1 列に並べる。操作は矢印の横に、状態は札で書く。',
+use:'呼び出しを 3〜6 回続けると見えてくる性質。数行で済み、動きも要らない。',
+given:'渡された動画（ChatGPT の「set() の動作イメージ」）',src:['OpenAI「New ways to learn math and science in ChatGPT」','https://openai.com/index/new-ways-to-learn-math-and-science-in-chatgpt'],ex:'History API の履歴',how:'上から下へ読む。色の違う札が今のページ',
+glyph:'<rect class="h" x="4" y="3" width="26" height="10" rx="2"/><path d="M12 15v5"/><rect class="h" x="4" y="22" width="26" height="10" rx="2"/><path d="M12 34v4"/><rect class="f" x="4" y="39" width="26" height="8" rx="2"/><path d="M38 18h30M38 36h22"/>',
+mount(el){const S=[['',['/'],0],["pushState('/list')",['/','/list'],1],["pushState('/list/7')",['/','/list','/list/7'],2],['back()',['/','/list','/list/7'],1],["pushState('/new')",['/','/list','/new'],2,'/list/7 が消える。「進む」では戻れない。'],["replaceState('/new?draft=1')",['/','/list','/new?draft=1'],2,'数は増えず、今の 1 つだけが変わる。']];
+  el.innerHTML=S.map(([o,a,c,n])=>`${o?`<p style="margin:3px 0 3px 12px;font-size:14px;color:var(--mut)">↓ <code>${esc(o)}</code></p>`:''}<div>${a.map((x,i)=>`<span class="chip ${i==c?'hot':''}">${esc(x)}</span>`).join('')}${n?`<span style="font-size:14px;margin-left:8px">${n}</span>`:''}</div>`).join('')}});
+/* ---------- 構造をつかむ ---------- */
+group('structure','構造をつかむ','部品の数、つながり、置き場所を見る。');
+pat({slug:'flowchart',name:'Flowchart',ja:'分岐と終わりを描く',mat:'src',
+def:'処理を箱、条件をひし形、進む向きを矢印で描く。',
+use:'if と return が並ぶ 1 つの関数。登場するものが増えたら Sequence Diagram に替える。',
+src:['Mermaid「Flowchart」','https://mermaid.js.org/syntax/flowchart.html'],ex:'generatePagination() の 4 つの return',how:'現在のページを変えると、通る道が光る',
+glyph:'<path d="M37 3l14 9-14 9-14-9z"/><path d="M23 12H12v18M51 12h11v18"/><rect x="3" y="30" width="20" height="12" rx="2"/><rect class="h" x="51" y="30" width="20" height="12" rx="2"/>',
+mount(el){const gen=(c,t)=>t<=7?Array.from({length:t},(_,i)=>i+1):c<=3?[1,2,3,'...',t-1,t]:c>=t-2?[1,2,'...',t-2,t-1,t]:[1,'...',c-1,c,c+1,'...',t];
+  el.innerHTML='<div class="ctl"><label class="f">currentPage <input id="fc-c" type="range" min="1" max="12" value="6"></label><label class="f">totalPages <input id="fc-t" type="range" min="3" max="12" value="12"></label><output></output></div><div data-v></div>';const C=q(el,'#fc-c'),T=q(el,'#fc-t');
+  const dm=(x,y,t,c)=>`<g class="bx ${c}"><path d="M${x} ${y-42}L${x+82} ${y}L${x} ${y+42}L${x-82} ${y}Z"/>${t.map((s,i)=>`<text class="mono" x="${x}" y="${y-3+i*16}" style="font-size:12px">${esc(s)}</text>`).join('')}</g>`;
+  const draw=()=>{T.value=Math.max(+T.value,3);const t=+T.value;if(+C.value>t)C.value=t;const c=+C.value,k=t<=7?0:c<=3?1:c>=t-2?2:3;q(el,'output').textContent=`(${c}, ${t})`;
+    const X=[90,300,510],L=[['totalPages','<= 7'],['currentPage','<= 3'],['currentPage','>= total - 2']],R=['全部のページ','先頭 3 + 末尾 2','先頭 2 + 末尾 3'];
+    q(el,'[data-v]').innerHTML=svg(740,220,X.map((x,i)=>ln(`M${x} 94V156`,'はい',x+22,128,k==i?'on':k<i?'dim':'')+ln(`M${x+82} 52H${i<2?X[i+1]-84:634}`,'いいえ',x+105,40,k>i?'on':'dim')).join('')+X.map((x,i)=>dm(x,52,L[i],k==i?'on':k<i?'dim':'')+bx(x-80,160,160,42,R[i],'',k==i?'on':'dim')).join('')+bx(638,28,98,48,'前後 1 つ','',k==3?'on':'dim'),'分岐の図')+`<p class="say">generatePagination(${c}, ${t}) → <code>${esc(JSON.stringify(gen(c,t)))}</code></p>`};
+  el.addEventListener('input',draw);draw()}});
+
+pat({slug:'sequence-diagram',name:'Sequence Diagram',ja:'誰が誰に、どの順で頼むか',mat:'src',
+def:'登場するものを横に並べ、時間を下向きに取り、呼び出しと返事を矢印で描く。',
+use:'2 つ以上のものが交互にやり取りする話。通信、認証、非同期処理。',
+src:['Mermaid「Sequence diagram」','https://mermaid.js.org/syntax/sequenceDiagram.html'],ex:'OAuth 2.0 の PKCE（RFC 7636）',how:'実線が頼み、点線が返事',
+glyph:'<rect x="6" y="3" width="14" height="8"/><rect x="30" y="3" width="14" height="8"/><rect x="54" y="3" width="14" height="8"/><path d="M13 11v34M37 11v34M61 11v34" stroke-dasharray="3 3"/><path d="M13 20h22M37 28h22M61 38H15"/>',
+mount(el){const A=['ブラウザ','アプリ','認可サーバー','API'],X=[80,265,460,640],S=[[0,1,'ログインを押す'],[1,1,'verifier を作り、保存する'],[1,0,'転送: code_challenge を付ける',1],[0,2,'ログインして、許可する'],[2,0,'転送: code を付ける',1],[0,1,'code を渡す'],[1,2,'code + code_verifier'],[2,2,'verifier のハッシュを照合'],[2,1,'access_token',1],[1,3,'Bearer access_token']];
+  el.innerHTML=svg(720,458,A.map((a,i)=>`<line class="life" x1="${X[i]}" y1="44" x2="${X[i]}" y2="448"/>`+bx(X[i]-65,8,130,36,a)).join('')+S.map((s,i)=>{const y=80+i*39,k=[1,2,6,7].includes(i)?'on':'';return s[0]==s[1]?ln(`M${X[s[0]]} ${y-10}h30v18h-26`,'',0,0,k)+`<text x="${X[s[0]]+38}" y="${y+4}" style="font-size:13px">${s[2]}</text>`:ln(`M${X[s[0]]} ${y}H${X[s[1]]+(X[s[1]]>X[s[0]]?-3:3)}`,s[2],(X[s[0]]+X[s[1]])/2,y-7,k+(s[3]?' dash':''))}).join(''),'PKCE の流れ')+'<p class="say">光る 4 本が PKCE の追加分。途中で <code>code</code> を盗んでも、<code>code_verifier</code> がないと交換できない。</p>'}});
+
+pat({slug:'state-space-graph',name:'State Space Graph',ja:'起こりうる状態を全部並べる',mat:'model',
+def:'同時に動く処理の、起こりうる順番をプログラムで全部たどり、着いた状態をすべて描く。',
+use:'たまにだけ起きるバグ。競合、二重送信、更新の消失が「起こりうる」ことを示す。',
+src:['mizchi/explainer「緑を読む」の Counter','https://github.com/mizchi/explainer/blob/main/docs/formal-methods/README.md'],ex:'2 つの処理 A と B が、同じ count に 1 を足す',how:'読む・書くを 1 回で行う形に切り替える',
+glyph:'<circle cx="8" cy="24" r="5"/><circle cx="28" cy="12" r="5"/><circle cx="28" cy="36" r="5"/><circle cx="48" cy="8" r="5"/><circle cx="48" cy="24" r="5"/><circle cx="48" cy="40" r="5"/><circle class="f" cx="67" cy="24" r="5"/><path d="M12 21l11-6M12 27l11 6M33 11l10-2M33 14l11 7M33 34l11-7M33 37l10 2M53 24h9M52 10l11 10M52 38l11-10"/>',
+mount(el){const run=atom=>{const key=s=>JSON.stringify(s),init={c:0,t:[0,0],p:[0,0]},lv=[[init]],E=[],seen=new Map([[key(init),[0,0]]]);for(let d=0;lv[d];d++)for(const s of lv[d])for(const i of[0,1]){if(s.p[i]==2)continue;const n=structuredClone(s);if(atom){n.c++;n.p[i]=2}else if(!s.p[i]){n.t[i]=s.c;n.p[i]=1}else{n.c=s.t[i]+1;n.p[i]=2}const k=key(n);if(!seen.has(k)){(lv[d+1]??=[]).push(n);seen.set(k,[d+1,lv[d+1].length-1])}E.push([seen.get(key(s)),seen.get(k)])}return{lv,E,n:seen.size}};
+  const draw=i=>{const{lv,E,n}=run(i==1),W=700/lv.length,P=([d,k])=>[12+d*W,150+(k-(lv[d].length-1)/2)*70],w=W-34,nm=['未','読','済'];const end=lv.at(-1),bad=end.filter(s=>s.c<2).length;
+    v.innerHTML=svg(720,300,E.map(([a,b])=>{const[x,y]=P(a),[u,z]=P(b);return ln(`M${x+w} ${y}L${u-2} ${z}`)}).join('')+lv.flatMap((l,d)=>l.map((s,k)=>{const[x,y]=P([d,k]),e=d==lv.length-1;return `<g class="bx ${e?(s.c<2?'bad':'ok'):''}"><rect x="${x}" y="${y-24}" width="${w}" height="48" rx="5"/><text x="${x+w/2}" y="${y-4}" font-weight="600">count ${s.c}</text><text class="sub" x="${x+w/2}" y="${y+14}">A ${nm[s.p[0]]}・B ${nm[s.p[1]]}</text></g>`})).join(''),`状態は ${n} 個`)+`<p class="say">状態は全部で ${n} 個。終わりの状態のうち、count が 1 で終わるものは <b>${bad} 個</b>。${bad?'両方が 0 を読んでから書くと、1 回ぶんの足し算が消える。':'途中に割り込めないので、必ず 2 になる。'}</p>`};
+  seg(el,['読む → 書く（2 回に分ける）','1 回で足す（atomic）'],draw,0,'足し方');const v=div(el);draw(0)}});
+
+pat({slug:'stack-diagram',name:'Stack Diagram',ja:'使っている技術を、置き場所ごとに囲む',mat:'src',
+def:'技術をロゴと名前で並べ、同じ場所で動くものを 1 つの枠で囲み、つながりを線で描く。',
+use:'初めてのリポジトリの最初の 1 枚。package.json と docker-compose.yml から作れる。',
+src:['caru-ini/stack-diagram','https://github.com/caru-ini/stack-diagram'],ex:'nextjs-dashboard',how:'枠は動く場所。いちばん下の枠は、開発中だけ使う道具',
+glyph:'<rect x="3" y="6" width="18" height="36" rx="3" stroke-dasharray="3 3"/><rect x="28" y="6" width="24" height="36" rx="3" stroke-dasharray="3 3"/><circle class="f" cx="12" cy="24" r="4"/><rect class="f" x="34" y="13" width="8" height="8"/><rect class="f" x="34" y="28" width="8" height="8"/><path d="M21 24h7M52 24h6"/><path d="M58 18v12c0 3 13 3 13 0V18c0-3-13-3-13 0z"/>',
+mount(el){const I={...ICONS,lock:'M6 10V8a6 6 0 0 1 12 0v2h2v12H4V10zm3 0h6V8a3 3 0 0 0-6 0z'},t=(x,y,i,n,s)=>`<g class="bx"><rect x="${x}" y="${y}" width="118" height="78" rx="6"/><path d="${I[i]}" transform="translate(${x+47} ${y+8})" style="fill:var(--ink);stroke:none"/><text x="${x+59}" y="${y+52}" font-weight="600" style="font-size:13px">${n}</text><text class="sub" x="${x+59}" y="${y+68}">${s}</text></g>`;
+  el.innerHTML=svg(720,400,bd(8,20,146,234,'ブラウザ')+bd(196,20,292,234,'Next.js サーバー')+bd(530,20,182,234,'Docker Compose')+bd(8,280,704,112,'開発中だけ')+t(22,56,'react','React 19','search.tsx など')+t(22,154,'tailwindcss','Tailwind 4','CSS')+t(212,56,'nextdotjs','Next.js 16','App Router')+t(354,56,'zod','Zod 4','入力の検査')+t(212,154,'lock','NextAuth 5','proxy.ts')+t(354,154,'drizzle','Drizzle','ORM')+t(562,154,'postgresql','PostgreSQL 16','port 54320')+t(180,306,'vitest','Vitest','test')+t(320,306,'eslint','ESLint','lint')+t(460,306,'typescript','TypeScript','typecheck')+ln('M154 96H208','HTTP',175,84,'on')+ln('M476 194H558','SQL',509,182,'on'),'nextjs-dashboard の技術')+'<p class="say">出典: <code>package.json</code> と <code>docker-compose.yml</code>。ロゴは Simple Icons（CC0）。NextAuth は収録がないので、錠前の印で描いた。</p>'}});
+
+pat({slug:'semantic-zoom',name:'Semantic Zoom',ja:'近づくと、描く中身が変わる',mat:'src',
+def:'同じ仕組みを、全体 → 動く単位 → 部品 → コードの 4 段で描き分け、行き来できるようにする。',
+use:'大きな仕組みを 1 枚に描くと読めないとき。C4 model がこの分け方を決めている。',
+src:['C4 model','https://c4model.com/'],ex:'nextjs-dashboard を 4 段で見る',how:'太い枠の箱を押すと、中に入る',
+glyph:'<circle cx="30" cy="20" r="16"/><path d="M42 32l14 13"/><rect x="21" y="12" width="18" height="16" rx="1"/><rect class="f" x="26" y="16" width="8" height="8"/>',
+mount(el){const L=['Context','Container','Component','Code'],T=['誰が、何のために使うか','どこで、何が動くか','サーバーの中の部品','部品の中のコード'];
+  const hot=(s,n)=>`<g data-in role="button" tabindex="0" aria-label="${n} の中を見る" style="cursor:pointer">${s}</g>`;
+  const V=[()=>bx(60,60,170,70,'経理の担当者','請求書を登録する')+ln('M230 95H426','ブラウザで使う',330,84)+hot(bx(430,50,220,90,'nextjs-dashboard','中を見る','on'),'nextjs-dashboard'),
+   ()=>bx(20,60,150,70,'ブラウザ','React 19')+ln('M170 95H266','HTTP',218,84)+hot(bx(270,50,200,90,'Next.js サーバー','中を見る','on'),'Next.js サーバー')+ln('M470 95H546','SQL',508,84)+bx(550,60,150,70,'PostgreSQL 16','4 つの表'),
+   ()=>bd(10,6,560,180,'Next.js サーバー')+bx(30,40,150,46,'proxy.ts','ログインの確認')+bx(30,120,150,46,'app/dashboard','ページ')+bx(215,120,150,46,'app/ui','部品')+hot(bx(400,120,150,46,'app/lib/data.ts','中を見る','on'),'data.ts')+bx(400,40,150,46,'app/lib/actions.ts','書き込み')+ln('M105 86V116')+ln('M180 143H211')+ln('M365 143H396')+ln('M365 128L410 90')+bx(610,80,100,46,'db','Drizzle')+ln('M550 68L606 92')+ln('M550 138L606 114')];
+  let i=1;const c=seg(el,L,k=>{i=k;draw()},1,'段'),v=div(el);
+  const draw=()=>{qa(c,'button').forEach((b,k)=>b.setAttribute('aria-pressed',k==i));v.innerHTML=(i<3?svg(720,195,V[i](),T[i]):code("export async function fetchCustomers(): Promise<CustomerField[]> {\n  noStore()\n  try {\n    const data = await db\n      .select({\n        id: customers.id,\n        name: customers.name,\n      })\n      .from(customers)\n      .orderBy(customers.name)\n\n    return data",{from:236}))+`<p class="say">${L[i]}: ${T[i]}。${i==3?'<code>app/lib/data.ts</code>':''}</p>`};
+  const go=()=>{i++;draw()};on(v,'click','[data-in]',go);on(v,'keydown','[data-in]',(t,e)=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();go()}});draw()}});
+
+pat({slug:'component-tree',name:'Component Tree',ja:'部品の親子と、Props の通り道',mat:'src',
+def:'React の部品を親子の順に並べ、選んだ Props が通る道を光らせる。',
+use:'「この値はどこから来るのか」に答えるとき。サーバー側か、ブラウザ側かも書く。',
+src:['laststance/skills「component-hierarchy」',LS],ex:'/dashboard/invoices の部品',how:'Props の名前を選ぶ',
+glyph:'<rect x="26" y="3" width="22" height="10" rx="2"/><rect x="3" y="20" width="20" height="10" rx="2"/><rect class="f" x="27" y="20" width="20" height="10" rx="2"/><rect x="51" y="20" width="20" height="10" rx="2"/><rect class="f" x="27" y="37" width="20" height="9" rx="2"/><path d="M37 13v24M37 16H13v4M37 16h24v4"/>',
+mount(el){const N=[[0,'RootLayout','app/layout.tsx:11'],[1,'Layout','app/dashboard/layout.tsx:3'],[2,'SideNav','ui/dashboard/sidenav.tsx:8'],[3,'NavLinks','ui/dashboard/nav-links.tsx:24',1],[2,'Page','app/dashboard/invoices/page.tsx:20'],[3,'Search','ui/search.tsx:6',1],[3,'CreateInvoice','ui/invoices/buttons.tsx:6'],[3,'Suspense','react'],[4,'InvoicesTable','ui/invoices/table.tsx:8'],[5,'InvoiceStatus','ui/invoices/status.tsx:4'],[5,'UpdateInvoice','ui/invoices/buttons.tsx:18'],[5,'DeleteInvoice','ui/invoices/buttons.tsx:29'],[3,'Pagination','ui/invoices/pagination.tsx:10',1]];
+  const P={query:[4,8],currentPage:[4,8],totalPages:[4,12],placeholder:[4,5],status:[8,9],id:[8,10,11]};
+  const draw=k=>{const n=Object.keys(P)[k],h=P[n];v.innerHTML=`<div class="pane scroll">${N.map(([d,t,f,c],i)=>`<div style="padding:3px 0 3px ${d*22}px;white-space:nowrap"><span class="chip ${h.includes(i)?'hot':''}">&lt;${t}&gt;</span>${h.includes(i)?`<b style="font-size:13px;color:var(--hot)"> ${i==h[0]?'渡す':'受け取る'}</b>`:''}<span class="mono" style="color:var(--mut);margin-left:8px;font-size:12.5px">${f}${c?"・'use client'":''}</span></div>`).join('')}</div><p class="say"><code>${n}</code> は <b>${N[h[0]][1]}</b> が ${h.slice(1).map(i=>N[i][1]).join(' と ')} に渡す。</p>`};
+  seg(el,Object.keys(P),draw,0,'Props');const v=div(el);draw(0)}});
+
+pat({slug:'ui-to-code-map',name:'UI → Code Map',ja:'画面の場所から、コードの行を引く',mat:'src',
+def:'画面を小さく作り直し、場所を選ぶと、それを描くファイルと行を見せる。',
+use:'「この表示を変えたいが、どのファイルか分からない」に答えるとき。',
+src:['laststance/skills「locate-ui-from-code」',LS],ex:'nextjs-dashboard の請求書一覧',how:'画面の中の部品を押す',
+glyph:'<rect x="3" y="5" width="34" height="38" rx="3"/><path d="M3 13h34"/><rect class="f" x="8" y="19" width="14" height="7"/><path d="M22 22C40 22 36 12 48 12"/><path d="M50 8h20M50 15h14M50 22h20M50 29h10M50 36h16"/>',
+mount(el){const C={nav:['メニュー','app/ui/dashboard/nav-links.tsx',36,"{\n  'bg-sky-100 text-blue-600': pathname === link.href,\n},",'今の URL と一致するリンクだけ、青くする。'],title:['見出し','app/dashboard/invoices/page.tsx',29,'<h1 className="text-2xl">Invoices</h1>','ページの部品が直接書く。'],search:['検索欄','app/ui/search.tsx',29,'onChange={(e) => {\n  handleSearch(e.target.value)\n}}','1 文字ごとに呼ぶ。中で 300 ms 待つ。'],create:['作成ボタン','app/ui/invoices/buttons.tsx',8,'<Link\n  href="/dashboard/invoices/create"','button ではなく Link。'],amount:['金額','app/lib/utils.ts',3,"export const formatCurrency = (amount: number) => {\n  return (amount / 100).toLocaleString('en-US', {",'DB のセントを 100 で割り、ドルで書く。'],status:['状態の札','app/ui/invoices/status.tsx',10,"'bg-gray-100 text-gray-500': status === 'pending',\n'bg-green-500 text-white': status === 'paid',",'status の値で色を決める。'],del:['削除ボタン','app/ui/invoices/buttons.tsx',30,'const deleteInvoiceWithId = deleteInvoice.bind(null, id)','id を先に渡した Server Action を、form の action に入れる。']};
+  const b=(k,t,s='')=>`<button data-k="${k}" style="font-size:13px;padding:5px 9px;min-height:36px;border-color:#94a3b8;background:#fff;color:#0f172a;${s}">${t}</button>`;
+  el.innerHTML=`<div class="pane" style="background:#fff;color:#0f172a;display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px"><div style="display:grid;gap:6px;align-content:start"><div style="background:#2563eb;color:#fff;border-radius:5px;padding:10px 8px;font-weight:600">Acme</div>${b('nav','Invoices','background:#e0f2fe;color:#1d4ed8')}</div><div style="display:grid;gap:8px"><div>${b('title','Invoices','font-size:19px;border-style:dashed')}</div><div style="display:flex;gap:6px;flex-wrap:wrap">${b('search','🔍 Search invoices...','flex:1 1 130px;text-align:left;color:#475569').replace('🔍 ','')}${b('create','Create Invoice ＋','background:#2563eb;color:#fff')}</div>${[['Delba de Oliveira','$157.95','pending'],['Steven Tey','$448.00','paid']].map((r,i)=>`<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px solid #cbd5e1;padding-top:8px;font-size:14px"><span style="flex:1 1 110px">${r[0]}</span>${i?`<span style="padding:0 9px">${r[1]}</span><span style="background:#15803d;color:#fff;border-radius:99px;padding:3px 10px;font-size:13px">Paid</span>`:b('amount',r[1])+b('status','Pending','border-radius:99px;background:#f1f5f9')+b('del','削除')}</div>`).join('')}</div></div><div data-o style="margin-top:12px"></div>`;
+  const draw=k=>{qa(el,'[data-k]').forEach(x=>{x.style.outline=x.dataset.k==k?'3px solid #ea580c':'';x.setAttribute('aria-pressed',x.dataset.k==k)});const[n,f,l,s,t]=C[k];q(el,'[data-o]').innerHTML=`<p style="margin-bottom:6px"><b>${n}</b> <code>${f}:${l}</code></p>${code(s,{from:l})}<p class="say">${t}</p>`};
+  on(el,'click','[data-k]',x=>draw(x.dataset.k));draw('status')}});
+
+pat({slug:'annotated-file-tree',name:'Annotated File Tree',ja:'フォルダに、役割を書き足す',mat:'src',
+def:'フォルダの木に、各ファイルの役割を 1 行ずつ書く。説明に要らないファイルは省く。',
+use:'「どこから読めばよいか」に答えるとき。変更の前後を見せるなら、+ と − を付ける。',
+src:['humanlayer/skills「show-me」',HL],ex:'app/dashboard/ と URL の対応',how:'右の列が、そのファイルの役割',
+glyph:'<path d="M8 6v36M8 14h10M8 26h10M8 40h10"/><rect class="f" x="20" y="10" width="14" height="7" rx="1"/><rect class="f" x="20" y="22" width="14" height="7" rx="1"/><rect class="f" x="20" y="36" width="14" height="7" rx="1"/><path d="M42 14h28M42 26h20M42 40h26"/>',
+mount(el){const T=[['app/dashboard/','',''],['├─ layout.tsx','メニューの枠','全ページ'],['├─ (overview)/','かっこ付きは URL に出ない',''],['│  ├─ page.tsx','カードとグラフ','/dashboard'],['│  └─ loading.tsx','準備中の骨組み',''],['├─ customers/','',''],['│  └─ page.tsx','顧客の一覧','/dashboard/customers'],['└─ invoices/','',''],['   ├─ page.tsx','検索・表・ページ送り','/dashboard/invoices'],['   ├─ error.tsx','例外が出たときの画面',''],['   ├─ create/page.tsx','新規の入力','/dashboard/invoices/create'],['   └─ [id]/edit/','[id] に値が入る',''],['      ├─ page.tsx','編集の入力','/dashboard/invoices/123/edit'],['      └─ not-found.tsx','id がないときの画面','']];
+  el.innerHTML=`<div class="scroll"><table><tr><th>ファイル<th>役割<th>URL</tr>${T.map(r=>`<tr><td class="mono" style="white-space:pre;border-block:0;padding-block:3px">${r[0]}<td style="border-block:0;padding-block:3px;min-width:11em">${r[1]}<td class="mono" style="border-block:0;padding-block:3px;color:var(--blue);white-space:nowrap">${r[2]}</tr>`).join('')}</table></div>`;q(el,'table').style.borderBottom='1px solid var(--line)'}});
+
+pat({slug:'call-tree',name:'Call Tree',ja:'呼び出しを字下げで書く',mat:'src',
+def:'関数が関数を呼ぶ順を、上から下へ、1 段呼ぶたびに右へ下げて書く。',
+use:'深い呼び出しを短く見せるとき。行を開け閉めできると、長くても読める。',
+src:['humanlayer/skills「show-me」',HL],ex:'ログインボタンを押した後',how:'三角を押すと、中の呼び出しを隠せる',
+glyph:'<path d="M4 8h22M14 20h24M24 32h26M24 42h18"/><path d="M8 12v8h4M18 24v18h4M18 32h4"/>',
+mount(el){const T=['authenticate(prevState, formData)','app/lib/actions.ts:27',[["signIn('credentials', …)",'app/lib/actions.ts:32',[['authorize(credentials)','auth.ts:34',[['z.object({ email, password }).safeParse()','auth.ts:35',[],'形が違えば null を返す'],['getUser(email)','auth.ts:41',[['db.select().from(users)','auth.ts:18',[],'']],'いなければ null を返す'],['bcrypt.compare(password, user.password)','auth.ts:43',[],'一致したら user を返す']],'']],'成功すると NEXT_REDIRECT を投げる'],['throw error','app/lib/actions.ts:39',[],'CredentialsSignin 以外は、そのまま上へ投げる']],''];
+  const r=([n,f,k,t])=>{const l=`<code style="font-weight:600">${esc(n)}</code> <span class="mono" style="color:var(--mut);font-size:12.5px">${f}</span>${t?`<br><span style="font-size:14px">${t}</span>`:''}`;return k.length?`<details open style="margin:6px 0"><summary>${l}</summary><div style="margin-left:9px;padding-left:16px;border-left:2px solid var(--line)">${k.map(r).join('')}</div></details>`:`<div style="margin:8px 0;padding-left:16px">${l}</div>`};
+  el.innerHTML=`<div class="pane">${r(T)}</div>`}});
+
+pat({slug:'dependency-structure-matrix',name:'Dependency Structure Matrix',ja:'依存の数を、表のマスに入れる',mat:'src',
+def:'縦と横に同じ部品を並べ、行が列に依存する数をマスに書く。',
+use:'箱と線では線が重なって読めないとき。対角線の左下に数があれば、逆向きの依存がある。',
+src:['Wikipedia「Design structure matrix」','https://en.wikipedia.org/wiki/Design_structure_matrix'],ex:'nextjs-dashboard の import の数',how:'マスを押す。コードを数えた実際の値',
+glyph:'<path d="M4 4h42v42H4zM4 14.5h42M4 25h42M4 35.5h42M14.5 4v42M25 4v42M35.5 4v42"/><rect class="f" x="15" y="5" width="9" height="9"/><rect class="f" x="26" y="15" width="9" height="9"/><rect class="h" x="36" y="15" width="9" height="9"/><rect class="h" x="36" y="26" width="9" height="9"/><path d="M54 12h16M54 24h16M54 36h16"/>',
+mount(el){const N=['app（ページ）','app/ui','app/lib','auth','db'],M=[[0,18,4,0,0],[0,9,13,1,0],[0,0,3,1,2],[0,0,0,2,1],[0,0,0,0,3]];
+  el.innerHTML=`<div class="scroll"><table style="table-layout:fixed;min-width:520px"><tr><th style="width:8.5em">行 → 列<th>${N.join('<th>')}</tr>${M.map((r,i)=>`<tr><th>${N[i]}</th>${r.map((x,j)=>`<td style="padding:0;${i==j?'background:var(--zone)':x?`background:color-mix(in srgb,var(--blue) ${12+x*3}%,var(--card))`:''}">${x?`<button data-c="${i},${j}" style="width:100%;border:0;background:none;color:var(--ink);font-weight:600" aria-label="${N[i]} から ${N[j]} へ ${x} か所">${x}</button>`:`<span style="display:block;text-align:center;color:var(--mut);padding:10px 0">${j<i?'·':''}</span>`}</td>`).join('')}</tr>`).join('')}</table></div><p class="say"></p>`;
+  const S=q(el,'.say');S.textContent='左下は空。下の層が上の層を import していないので、循環がない。';on(el,'click','[data-c]',b=>{const[i,j]=b.dataset.c.split(',');S.innerHTML=i==j?`${N[i]} は、中のファイルどうしで ${M[i][j]} か所 import する。`:`${N[i]} は ${N[j]} を <b>${M[i][j]} か所</b>で import する。${N[j]} の形を変えると、最大 ${M[i][j]} か所を直すことになる。`})}});
+/* ---------- 比べる ---------- */
+group('compare','比べる','違う所だけが目に入るように、同じ形で並べる。');
+pat({slug:'side-by-side-mechanism',name:'Side-by-side Mechanism',ja:'2 つの仕組みを、同じ形の図で並べる',mat:'model',
+def:'2 つのやり方を同じ部品・同じ縮尺で描き、データの置かれ方の違いを見せる。',
+use:'「どちらを使うか」に、仕組みの違いで答えるとき。速さやメモリの差の理由が見える。',
+given:'渡された画像（ChatGPT の PhpSpreadsheet と OpenSpout の図）',src:['Node.js「fs.createReadStream()」','https://nodejs.org/api/fs.html#fscreatereadstreampath-options'],ex:'readFile() と createReadStream()',how:'「再生」で、読み込む様子を並べて見る',
+glyph:'<rect x="3" y="3" width="31" height="42" rx="3"/><rect x="40" y="3" width="31" height="42" rx="3"/><path class="f" d="M8 8h6v5H8zM16 8h6v5h-6zM24 8h6v5h-6zM8 16h6v5H8zM16 16h6v5h-6zM24 16h6v5h-6zM8 24h6v5H8zM16 24h6v5h-6zM24 24h6v5h-6z"/><rect class="f" x="46" y="16" width="19" height="6"/>',
+mount(el){const N=20;player(el,N+2,(i,v)=>{const k=Math.min(i,N),fin=i>N;const cell=(x,y,a)=>`<rect x="${x}" y="${y}" width="22" height="16" rx="2" fill="${a==2?'var(--hot)':a?'var(--blue)':'none'}" stroke="var(--line)"/>`;
+    const file=(y,a)=>Array.from({length:N},(_,j)=>cell(24+j%4*26,y+Math.floor(j/4)*21,a(j))).join('');
+    const half=(y,t,mem,label,proc)=>`<text x="24" y="${y+16}" font-weight="600" class="mono">${t}</text>`+file(y+32,j=>j<k?0:1)+ln(`M140 ${y+82}H196`)+bd(204,y+4,300,150,'Node.js のメモリ')+mem+`<text class="sub" x="222" y="${y+144}">${label}</text>`+ln(`M508 ${y+82}H566`)+bx(570,y+52,130,58,'処理',proc,/中|回/.test(proc)?'on':'');
+    v.innerHTML=svg(720,350,half(4,"readFile()",Array.from({length:N},(_,j)=>cell(226+j%10*26,40+Math.floor(j/10)*21,j<k?1:0)).join(''),`今 ${k*64} KiB`,fin?'1 回で全部':'待っている')+`<path d="M10 176H710" stroke="var(--line)"/>`+half(184,'createReadStream()',cell(226,224,k&&!fin?2:0),`今 ${k&&!fin?64:0} KiB`,k&&!fin?`${k} 個目を処理中`:fin?'終わり':'待っている'),'メモリの比較')+`<p class="say">${fin?'同じ 1,280 KiB のファイルでも、同時に持つ量は <b>1,280 KiB</b> と <b>64 KiB</b>。左は最後まで処理を始められない。':'1 マスは 64 KiB。<code>createReadStream()</code> の <code>highWaterMark</code> の既定値。'}</p>`},{ms:260,start:8})}});
+
+pat({slug:'before-after-toggle',name:'Before / After Toggle',ja:'同じ座標のまま、前と後を切り替える',mat:'src',
+def:'同じ図の上で変更の前後を切り替える。箱は動かさず、増えた線と消えた線だけを変える。',
+use:'構成の変更を説明するとき。並べて置くと離れて見比べにくい、小さな差に向く。',
+src:['visual-explainer「Before / after」',VE+'diagrams.md'],ex:'N + 1 問い合わせを、結合 1 回に直す',how:'前と後を切り替え、件数を変える。変更前のコードは説明用に書いたもの',
+glyph:'<rect x="6" y="3" width="62" height="14" rx="7"/><rect class="f" x="7" y="4" width="30" height="12" rx="6"/><rect x="6" y="26" width="16" height="14"/><rect x="52" y="26" width="16" height="14"/><path d="M22 29h30M22 33h30M22 37h30"/>',
+mount(el){let a=0;const g=seg(el,['変更前','変更後'],i=>{a=i;draw()},0,'前と後');g.insertAdjacentHTML('beforeend','<label for="ba-n">請求書</label><input id="ba-n" type="range" min="1" max="12" value="6"><output></output>');const R=q(g,'input'),v=div(el);
+  const draw=()=>{const n=+R.value;q(g,'output').textContent=n+' 件';v.innerHTML=svg(720,230,bx(20,20,170,190,'InvoicesTable',`${n} 行を描く`)+bx(530,20,170,190,'PostgreSQL','')+(a?ln('M190 115H526','SELECT … INNER JOIN customers',358,104,'on'):ln('M190 40H526','SELECT * FROM invoices',358,33)+Array.from({length:n},(_,i)=>ln(`M190 ${64+i*146/Math.max(n,2)}H526`,i==0?'SELECT name FROM customers WHERE id = …':'',358,58,'bad')).join('')),a?'1 回':'何回も')+`<p class="say">問い合わせは <b>${a?1:n+1} 回</b>。${a?'件数が増えても 1 回のまま。':'一覧で 1 回、顧客名で 1 件につき 1 回。件数と一緒に増える。'}</p>${code(a?"const data = await db.select({ …, name: customers.name })\n  .from(invoices)\n  .innerJoin(customers, eq(invoices.customerId, customers.id))":"const rows = await db.select().from(invoices)\nfor (const row of rows) {\n  row.name = await getCustomerName(row.customerId)\n}",{nums:['','',''  ,'']})}`};
+  R.addEventListener('input',draw);draw()}});
+
+pat({slug:'literate-diff',name:'Literate Diff',ja:'読む順に並べ、理由を添えた差分',mat:'src',
+def:'差分をファイル名の順ではなく、理解しやすい順に並べ、変更のかたまりごとに文を付ける。',
+use:'PR の説明。特に、AI が書いた大きな変更を人が読むとき。',
+src:['Geoffrey Litt「Understanding is the new bottleneck」','https://www.geoffreylitt.com/2026/07/02/understanding-is-the-new-bottleneck'],ex:'3 つの問い合わせを同時に始める',how:'左の文 → 右の差分の順に読む。変更前は説明用に書いたもの',
+glyph:'<path d="M4 8h22M4 14h16M4 32h22M4 38h18"/><rect class="h" x="34" y="4" width="36" height="8"/><rect class="f" x="34" y="13" width="36" height="8"/><rect class="f" x="34" y="28" width="36" height="8"/><path d="M34 41h26"/>',
+mount(el){const S=[['まず、困っていること','<code>await</code> が縦に並ぶと、前が終わるまで次を始めない。3 つに順番は要らない。',['-const invoiceCount = await countInvoices()','-const customerCount = await countCustomers()','-const status = await sumByStatus()']],['次に、まとめて始める','<code>Promise.all</code> に渡すと、3 つを同時に始めて、全部そろうのを待つ。',['+const [invoiceCount, customerCount, status] =','+  await Promise.all([','+    countInvoices(),','+    countCustomers(),','+    sumByStatus(),','+  ])']],['最後に、変わらない所','受け取り方は同じ。1 つでも失敗すると全体が失敗する点も、前と同じ。',[' return { invoiceCount, customerCount, status }']]];
+  el.innerHTML=S.map(([h,t,d])=>`<div class="two" style="margin-bottom:14px;align-items:start"><div><h4 style="font:600 17px var(--head);margin:4px 0">${h}</h4><p style="font-size:15px">${t}</p></div>${code(d.join('\n'),{nums:d.map(()=>''),cls:(_,i)=>({'+':'add','-':'del'})[d[i][0]]||''}).replace(/<span class="n"><\/span>/g,'<span style="display:inline-block;width:12px"></span>')}</div>`).join('')+'<p class="say" style="margin-top:0">変更後の形は <code>app/lib/data.ts:75</code> にある。</p>'}});
+
+pat({slug:'small-multiples',name:'Small Multiples',ja:'同じ小さな図を、場合の数だけ並べる',mat:'model',
+def:'形と縮尺をそろえた小さな図を並べ、条件だけを 1 つずつ変える。',
+use:'取りうる値が 4〜12 個ある設定。1 個ずつ文で説明するより、並べたほうが早い。',
+src:['Wikipedia「Small multiple」','https://en.wikipedia.org/wiki/Small_multiple'],ex:'justify-content の 6 つの値',how:'箱の数を変える。並びは本物の flexbox',
+glyph:'<rect x="3" y="4" width="20" height="17" rx="2"/><rect x="27" y="4" width="20" height="17" rx="2"/><rect x="51" y="4" width="20" height="17" rx="2"/><rect x="3" y="27" width="20" height="17" rx="2"/><rect x="27" y="27" width="20" height="17" rx="2"/><rect x="51" y="27" width="20" height="17" rx="2"/><path class="f" d="M5 10h4v5H5zM10 10h4v5h-4zM33 10h4v5h-4zM38 10h4v5h-4zM60 10h4v5h-4zM65 10h4v5h-4zM5 33h4v5H5zM17 33h4v5h-4zM31 33h4v5h-4zM40 33h4v5h-4zM56 33h4v5h-4zM62 33h4v5h-4z"/>',
+mount(el){let n=3;const V=['flex-start','center','flex-end','space-between','space-around','space-evenly'];const g=seg(el,['2 個','3 個','4 個'],i=>{n=i+2;draw()},1,'箱の数'),v=div(el);
+  const draw=()=>v.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px">${V.map(x=>`<div class="pane" style="padding:10px"><code style="font-size:13px">${x}</code><div data-row style="display:flex;justify-content:${x};border:1px dashed var(--mut);height:52px;align-items:center;margin-top:6px">${'<i style="width:22px;height:32px;background:var(--blue);border-radius:3px;flex:none"></i>'.repeat(n)}</div></div>`).join('')}</div>`;draw()}});
+
+pat({slug:'comparison-matrix',name:'Comparison Matrix',ja:'候補 × 条件の表',mat:'src',
+def:'候補を列、判断の条件を行に置き、マスには事実だけを短く書く。',
+use:'候補が 3 つ以上あり、大事な条件が人によって違うとき。',
+src:['tt-a1i/archify の比較表','https://github.com/tt-a1i/archify'],ex:'ブラウザにデータを置く 4 つの方法',how:'大事な条件を選ぶと、合う候補が光る',
+glyph:'<rect x="3" y="4" width="68" height="40" rx="2"/><path d="M3 14h68M22 4v40M38 4v40M55 4v40M3 24h68M3 34h68"/><circle class="f" cx="30" cy="19" r="2.5"/><circle class="f" cx="46" cy="29" r="2.5"/><circle class="f" cx="63" cy="19" r="2.5"/><circle class="f" cx="63" cy="39" r="2.5"/>',
+mount(el){const H=['Cookie','localStorage','sessionStorage','IndexedDB'],R=[['いつ消えるか','期限を過ぎたら','自分で消すまで','タブを閉じたら','自分で消すまで'],['置ける量','1 件 4096 byte ほど','5 MiB','5 MiB','ずっと多い（ブラウザによる）'],['置ける値','文字列','文字列','文字列','オブジェクト、Blob など'],['サーバーへ','リクエストのたびに送る','送らない','送らない','送らない'],['読み書き','同期','同期','同期','非同期'],['Web Worker','使えない','使えない','使えない','使える']];
+  const Q=[['サーバーに届けたい',3,[0]],['大きなデータ',1,[3]],['タブごとに分けたい',0,[2]],['Worker から使う',5,[3]],['次に開いても残す',0,[0,1,3]]];
+  const v=div(el),draw=k=>{const[,r,c]=Q[k];v.innerHTML=`<div class="scroll"><table style="min-width:600px"><tr><th style="width:7em">条件${H.map((h,i)=>`<th class="${c.includes(i)?'on':''}">${h}`).join('')}</tr>${R.map((x,i)=>`<tr>${x.map((t,j)=>j?`<td class="${i==r&&c.includes(j-1)?'on':''}">${t}`:`<th>${t}`).join('')}</tr>`).join('')}</table></div><p class="say"><b>${c.map(i=>H[i]).join('・')}</b> が合う。</p>`};
+  el.prepend(seg(el,Q.map(x=>x[0]),draw,0,'大事な条件'));v.after(Object.assign(document.createElement('p'),{style:'font-size:14px',innerHTML:'「自分で消すまで」でも、空き容量が足りないとブラウザが消すことがある。localStorage と sessionStorage の量は <a href="https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria">MDN</a>、Cookie の量は <a href="https://www.rfc-editor.org/rfc/rfc6265#section-6.1">RFC 6265</a> による。'}));draw(0)}});
+
+pat({slug:'decision-table',name:'Decision Table',ja:'条件の組み合わせを全部書く',mat:'src',
+def:'条件の「はい・いいえ」の組み合わせを 1 行ずつ全部書き、それぞれの結果を決める。',
+use:'if が入れ子になって読みにくいとき。抜けている組み合わせが見つかる。',
+src:['Wikipedia「Decision table」','https://en.wikipedia.org/wiki/Decision_table'],ex:'auth.config.ts の authorized()',how:'条件を切り替えると、当てはまる行が光る',
+glyph:'<path d="M3 4h68v40H3zM3 14h68M3 24h68M3 34h68M22 4v40M41 4v40"/><rect class="f" x="42" y="25" width="28" height="8"/><path d="M9 19l3 3 5-6M28 19l3 3 5-6M9 29l3 3 5-6"/>',
+mount(el){const R=[[1,1,'表示する','return true',12],[1,0,'/login へ送る','return false',13],[0,1,'/dashboard へ送る','return Response.redirect(…)',15],[0,0,'表示する','return true',17]];let d=1,u=0;
+  const c=div(el,'ctl'),v=div(el);const draw=()=>{const k=R.findIndex(r=>r[0]==d&&r[1]==u);c.innerHTML=`<button data-d aria-pressed="${!!d}">/dashboard の中のページ</button><button data-u aria-pressed="${!!u}">ログイン済み</button>`;
+    v.innerHTML=`<div class="scroll"><table style="min-width:560px"><tr><th>isOnDashboard<th>isLoggedIn<th>結果<th>コード</tr>${R.map((r,i)=>`<tr class="${i==k?'on':''}"><td>${r[0]?'はい':'いいえ'}<td>${r[1]?'はい':'いいえ'}<td>${r[2]}<td><code>${r[3]}</code></tr>`).join('')}</table></div>`+code("if (isOnDashboard) {\n  if (isLoggedIn) return true\n  return false // Redirect unauthenticated users to login page\n} else if (isLoggedIn) {\n  return Response.redirect(new URL('/dashboard', nextUrl))\n}\nreturn true",{from:11,cls:n=>n==R[k][4]?'hl':''}).replace('<pre','<pre style="margin-top:12px"')+`<p class="say">2 条件なので 2 × 2 = 4 行。4 行とも結果があり、抜けはない。</p>`};
+  on(c,'click','button',b=>{const x='d' in b.dataset;x?d=1-d:u=1-u;draw();q(c,x?'[data-d]':'[data-u]').focus({preventScroll:true})});draw()}});
+
+pat({slug:'marble-diagram',name:'Marble Diagram',ja:'時間の線の上に、値を玉で置く',mat:'model',
+def:'横を時間とし、入力の線と出力の線を上下に並べて、値を丸で置く。',
+use:'非同期の値が重なる処理。debounce、再試行、古い返事の取り消し。',
+src:['RxMarbles','https://rxmarbles.com/'],ex:'検索中に、次の検索が来たらどうするか',how:'演算子を選び、b を入れる時刻を動かす',
+glyph:'<path d="M3 12h66M3 36h66"/><circle class="f" cx="14" cy="12" r="5"/><circle cx="32" cy="12" r="5"/><circle class="h" cx="42" cy="12" r="5"/><circle class="h" cx="58" cy="36" r="5"/><path d="M66 9l4 3-4 3M66 33l4 3-4 3"/>',
+mount(el){const O=['mergeMap','switchMap','concatMap','exhaustMap'],D=['全部を同時に進める。返事の順番は入れ替わる。','前の問い合わせをやめて、最後だけを残す。検索欄に向く。','順番を守り、1 つずつ進める。待ち時間は長くなる。','進行中は、新しい入力を捨てる。二重送信の防止に向く。'],L=[400,150,300],N='abc',CL=['--blue','--hot','--ok'];let k=1;
+  const g=seg(el,O,i=>{k=i;draw()},1,'演算子');const g2=div(el,'ctl');g2.innerHTML='<label for="mb-b">b の時刻</label><input id="mb-b" type="range" min="50" max="600" step="10" value="200"><output></output>';const R=q(g2,'input'),v=div(el);
+  const draw=()=>{const t=[0,+R.value,700];q(g2,'output').textContent=t[1]+' ms';let free=0;const J=t.map((s,i)=>{if(k==0)return{s,e:s+L[i]};if(k==1){const n=t[i+1]??1e9;return n<s+L[i]?{s,e:n,x:1}:{s,e:s+L[i]}}if(k==2){const b=Math.max(s,free);free=b+L[i];return{s:b,e:free}}if(s<free)return{skip:1,s};free=s+L[i];return{s,e:free}});
+    const X=x=>70+x*.5,ball=(x,y,i,o='')=>`<g ${o}><circle cx="${x}" cy="${y}" r="14" fill="var(${CL[i]})"/><text x="${x}" y="${y+5}" text-anchor="middle" style="fill:var(--on);font-weight:600">${N[i]}</text></g>`;const out=J.map((j,i)=>({...j,i})).filter(j=>!j.skip&&!j.x).sort((a,b)=>a.e-b.e);
+    v.innerHTML=svg(720,250,`<text class="sub" x="4" y="35">入力</text><text class="sub" x="4" y="225">結果</text>`+ln('M60 30H705')+ln('M60 220H705')+J.map((j,i)=>j.skip?`<text class="sub" x="${X(j.s)+20}" y="${84+i*42}">捨てる</text>`:`<rect x="${X(j.s)}" y="${68+i*42}" width="${X(j.e)-X(j.s)}" height="24" rx="4" fill="var(${CL[i]})" opacity="${j.x?.3:.75}"/>${j.x?`<text x="${X(j.e)+4}" y="${85+i*42}" style="fill:var(--bad)">× 取り消し</text>`:`<path d="M${X(j.e)} ${92+i*42}V206" stroke="var(${CL[i]})" stroke-dasharray="3 4"/>`}`).join('')+t.map((x,i)=>ball(X(x),30,i)).join('')+out.map(j=>ball(X(j.e),220,j.i)).join(''),O[k])+`<p class="say"><code>${O[k]}</code>: 結果は <b>${out.map(j=>N[j.i]).join(' → ')}</b>。${D[k]}</p>`};
+  R.addEventListener('input',draw);draw()}});
+/* ---------- コードを読む ---------- */
+group('read','コードを読む','コードや記法そのものに説明を付ける。');
+pat({slug:'numbered-callouts',name:'Numbered Callouts',ja:'コードの行に番号を付けて説明する',mat:'src',
+def:'大事な行だけに番号を付け、横に 1 行ずつ短い説明を書く。3〜6 個までにする。',
+use:'コードを変えずに見せたいとき。コメントを足すより、読む行がはっきりする。',
+src:['visual-explainer「Callouts」',VE+'diagrams.md'],ex:'nextjs-dashboard の検索（search.tsx）',how:'右の説明を選ぶと、行が光る',
+glyph:'<path d="M4 8h34M10 17h28M10 26h22M10 35h28M4 44h12"/><circle class="f" cx="50" cy="17" r="5"/><circle class="f" cx="50" cy="35" r="5"/><path d="M60 17h10M60 35h10"/>',
+mount(el){const src="const handleSearch = useDebouncedCallback((term: string) => {\n  const params = new URLSearchParams(searchParams)\n  params.set('page', '1')\n  if (term) {\n    params.set('query', term)\n  } else {\n    params.delete('query')\n  }\n  replace(`${pathname}?${params.toString()}`)\n}, 300)",N=[[11,'今の URL を写す。useSearchParams() の値は読み取り専用なので、直接は変えない。'],[12,'1 ページ目に戻す。3 ページ目のまま検索すると、結果が空に見える。'],[16,'空にしたら key ごと消す。?query= を残さない。'],[18,'履歴に足さずに URL を変える。「戻る」で 1 文字ずつ戻らずに済む。'],[19,'最後の入力から 300 ms 待つ。']];let k=1;
+  const draw=()=>{el.innerHTML=`<div class="big wr">${code(src,{from:10,cls:n=>N[k][0]==n?'hl':''})}<div style="display:grid;gap:6px">${N.map(([l,t],i)=>`<button data-k="${i}" aria-pressed="${i==k}" style="text-align:left;font-size:14px;line-height:1.5;display:grid;grid-template-columns:auto 1fr;gap:10px"><b>${l} 行</b><span>${esc(t)}</span></button>`).join('')}</div></div>`};
+  on(el,'click','[data-k]',b=>{k=+b.dataset.k;draw();q(el,`[data-k="${k}"]`).focus({preventScroll:true})});draw()}});
+
+pat({slug:'linked-highlighting',name:'Linked Highlighting',ja:'同じ意味の所を、一緒に光らせる',mat:'src',
+def:'記号・文・図の中で同じ意味を持つ所をつなぎ、1 つを指すと全部が光る。',
+use:'記号が多く、短い記法を読むとき。正規表現、cron、数式、型。',
+src:['visual-explainer「Linked highlighting」',VE+'diagrams.md'],ex:'cron の 30 9 * * 1-5',how:'5 つの欄のどれかを指すか、押す',
+glyph:'<rect class="f" x="4" y="6" width="14" height="10" rx="2"/><path d="M22 11h14M42 11h26"/><path d="M11 16v8c0 6 38 2 38 8"/><path d="M4 38h34M58 38h12"/><rect class="f" x="42" y="33" width="14" height="10" rx="2"/>',
+mount(el){const P=[['30','30 分','分'],['9','9 時','時'],['*','毎日','日'],['*','毎月','月'],['1-5','月曜から金曜','曜日']],D='日月火水木金土';
+  el.innerHTML=`<style>.lk{border-radius:4px;padding:4px 8px;cursor:pointer}.lk.on{background:var(--hot);color:var(--on)}</style><div class="pane" style="font:600 clamp(22px,4vw,34px) var(--mono);display:flex;gap:6px;flex-wrap:wrap">${P.map((p,i)=>`<span class="lk" tabindex="0" role="button" data-r="${i}" aria-label="${p[2]}の欄 ${p[0]}">${p[0]}</span>`).join('')}</div><p class="pane" style="margin:12px 0;font-size:17px"><span class="lk" data-r="3">毎月</span>、<span class="lk" data-r="4">月曜から金曜</span>の<span class="lk" data-r="2">毎日</span>、<span class="lk" data-r="1">午前 9 時</span><span class="lk" data-r="0">30 分</span>に実行する。</p><div data-c></div><p class="say"></p>`;
+  const draw=k=>{qa(el,'.lk').forEach(x=>x.classList.toggle('on',+x.dataset.r==k));q(el,'[data-c]').innerHTML=svg(700,150,[...D].map((d,i)=>{const w=i>0&&i<6,x=64+i*90;return `<rect x="${x}" y="28" width="82" height="100" rx="4" fill="${k==4&&w?'var(--hotbg)':'var(--card)'}" stroke="${k==4&&w?'var(--hot)':'var(--line)'}"/><text x="${x+41}" y="18" text-anchor="middle">${d}</text>${w?`<rect x="${x}" y="74" width="82" height="8" fill="var(--${k<4?'hot':'blue'})"/>`:''}`}).join('')+`<text class="${k<2?'':'sub'}" x="56" y="83" text-anchor="end" style="${k<2?'fill:var(--hot);font-weight:600':''}">9:30</text>`,'1 週間の実行時刻',440);q(el,'.say').innerHTML=`${P[k][2]}の欄。<code>${P[k][0]}</code> は「${P[k][1]}」。`};
+  const f=t=>draw(+t.dataset.r);on(el,'click','.lk',f);on(el,'focusin','.lk',f);el.addEventListener('pointerover',e=>{const t=e.target.closest('.lk');if(t)f(t)});draw(4)}});
+
+pat({slug:'pseudocode-beside-code',name:'Pseudocode',ja:'言葉で書いた手順を、コードの横に置く',mat:'src',
+def:'コードと同じ順番・同じ字下げで、やっていることを普通の言葉で書く。',
+use:'言語やライブラリを知らない人に、流れだけを先に伝えるとき。',
+src:['humanlayer/skills「show-me」',HL],ex:'authenticate() の動き',how:'左の文を選ぶと、右の行が光る',
+glyph:'<path d="M4 8h24M9 18h20M9 28h16M4 40h22"/><path d="M36 4v40" stroke-dasharray="3 3"/><path d="M44 8h8M55 8h14M48 18h5M56 18h12M48 28h16M44 40h4"/>',
+mount(el){const src="try {\n  await signIn('credentials', Object.fromEntries(formData))\n} catch (error) {\n  if (error instanceof AuthError && error.type === 'CredentialsSignin') {\n    return 'CredentialsSignin'\n  }\n  throw error\n}",P=[[0,'メールとパスワードでログインを試す',[31,32]],[0,'失敗したら',[33]],[1,'メールかパスワードが違うなら',[35]],[2,'その理由を画面に返す',[36]],[1,'それ以外なら',[39]],[2,'そのまま上へ投げる（成功時の移動もここを通る）',[39]]];let k=5;
+  const nums=[31,32,33,35,36,37,39,40];const draw=()=>{el.innerHTML=`<div class="two wr" style="align-items:start"><div style="display:grid;gap:4px">${P.map(([d,t],i)=>`<button data-k="${i}" aria-pressed="${i==k}" style="text-align:left;margin-left:${d*22}px;min-height:40px">${t}</button>`).join('')}</div>${code(src,{nums,cls:(_,i)=>P[k][2].includes(nums[i])?'hl':''})}</div><p class="say"><code>app/lib/actions.ts</code>。コメント行は省いた。</p>`};
+  on(el,'click','[data-k]',b=>{k=+b.dataset.k;draw();q(el,`[data-k="${k}"]`).focus({preventScroll:true})});draw()}});
+
+pat({slug:'details-on-demand',name:'Details on Demand',ja:'知らない言葉だけ、その場で開く',mat:'src',
+def:'本文は短いままにし、言葉を押すと、その場に説明が開く。',
+use:'読み手の知識に差があるとき。知っている人は、開かずに読み進める。',
+src:['Distill「Communicating with Interactive Articles」','https://distill.pub/2020/communicating-with-interactive-articles/'],ex:'CORS の preflight',how:'点線の言葉を押す',
+glyph:'<path d="M4 8h20M44 8h26M4 40h66"/><path d="M27 12h14" stroke-dasharray="2 2"/><rect class="h" x="14" y="17" width="44" height="16" rx="2"/><path d="M20 23h30M20 28h20M34 17v-3"/>',
+mount(el){const W={origin:['オリジン','scheme・host・port の 3 つの組。<code>https://a.com</code> と <code>https://api.a.com</code> は host が違うので、別のオリジン。'],simple:['単純でないリクエスト','<code>PUT</code> や <code>DELETE</code> を使うか、<code>Content-Type: application/json</code> などを付けたもの。'],preflight:['preflight','ブラウザが自動で送る <code>OPTIONS</code> リクエスト。「この method と header を使ってよいか」を先に聞く。自分のコードには出てこない。'],allow:['許可の header','<code>Access-Control-Allow-Origin</code>、<code>-Methods</code>、<code>-Headers</code>。サーバーが返す。']};let o=new Set(['preflight']);
+  const w=k=>`<button data-w="${k}" aria-expanded="${o.has(k)}" style="border:0;border-bottom:2px dotted var(--blue);border-radius:0;background:none;padding:0 2px;min-height:32px;font-size:inherit;font-weight:600">${W[k][0]}</button>`;
+  const draw=()=>{el.innerHTML=`<div class="pane" style="font-size:17px;line-height:2.1">ブラウザが別の${w('origin')}の API に${w('simple')}を送るとき、先に ${w('preflight')} を送る。サーバーが${w('allow')}を返したら、本番のリクエストを送る。${[...o].map(k=>`<div style="border-left:3px solid var(--blue);padding:4px 14px;margin:8px 0;font-size:15px;line-height:1.7;background:var(--zone)"><b>${W[k][0]}</b>: ${W[k][1]}</div>`).join('')}</div>`};
+  on(el,'click','[data-w]',b=>{const k=b.dataset.w;o.has(k)?o.delete(k):o.add(k);draw();q(el,`[data-w="${k}"]`).focus({preventScroll:true})});draw()}});
+
+pat({slug:'variable-level-of-detail',name:'Variable Level of Detail',ja:'同じ説明の、くわしさを変える',mat:'src',
+def:'1 つの説明を、短い文から長い文まで何段か用意し、読み手がつまみで選ぶ。',
+use:'初めての人と慣れた人が、同じページを読むとき。Wiki の概要に向く。',
+src:['Distill「Communicating with Interactive Articles」','https://distill.pub/2020/communicating-with-interactive-articles/'],ex:'データベースの index とは',how:'つまみを右へ動かす',
+glyph:'<path d="M4 6h30"/><path d="M4 18h44M4 24h30"/><path d="M4 34h62M4 40h56M4 46h40"/><path d="M70 4v40"/><circle class="f" cx="70" cy="30" r="4"/>',
+mount(el){const T=['表の中から、目当ての行を早く見つけるためのデータ。','index がないと、データベースは全部の行を読む。index があると、値の順に並んだ別のデータを引いて、行の場所を知る。','PostgreSQL の標準は B-tree。値を順に並べて木の形に分けるので、100 万行でも数回の読み込みで着く。<code>=</code>、<code>&lt;</code>、<code>BETWEEN</code>、<code>ORDER BY</code> に使える。','書き込みのたびに index も書き直すので、増やすほど <code>INSERT</code> は遅くなる。また、<code>ILIKE \'%rabbit%\'</code> のように前が決まらない検索には、B-tree は使えない。nextjs-dashboard の検索はこの形なので、速くするなら <code>pg_trgm</code> の GIN index を使う。'],N=['1 文','しくみ','使いどころ','注意点'];
+  el.innerHTML='<div class="ctl"><label for="vl">くわしさ</label><input id="vl" type="range" min="1" max="4" value="2"><output></output></div><div class="pane" style="font-size:17px;line-height:1.85;min-height:150px" aria-live="polite"></div>';const R=q(el,'input');
+  const draw=()=>{const k=+R.value;q(el,'output').textContent=`${k} / 4 ${N[k-1]}`;q(el,'.pane').innerHTML=T.slice(0,k).map((t,i)=>`<p style="margin-bottom:10px;${i==k-1&&i?'background:var(--hotbg);border-radius:4px;padding:4px 8px':''}">${t}</p>`).join('')};R.addEventListener('input',draw);draw()}});
+
+pat({slug:'type-expansion',name:'Type Expansion',ja:'型の別名を、実際の形まで開く',mat:'src',
+def:'Omit や Pick で組んだ型を 1 段ずつ計算し、最後に残る property の一覧まで開く。',
+use:'エディターの hover では形が見えないとき。型の計算の途中も見せる。',
+src:['laststance/skills「type-expand」',LS],ex:'LatestInvoiceRaw（definitions.ts:43）',how:'「次へ」で 1 段ずつ開く',
+glyph:'<text x="3" y="18">T&lt;A&gt;</text><path d="M42 14h12M50 10l4 4-4 4"/><path d="M62 4h-3v18h3M68 4h3v18h-3"/><path d="M6 32h60M6 40h46"/>',
+mount(el){player(el,4,(i,v)=>{const A=[["type LatestInvoiceRaw =\n  Omit<LatestInvoice, 'amount'> & {\n    amount: number\n  }",[1],'書いてある形。何の property があるか、まだ分からない。'],["// LatestInvoice\n{\n  id: string\n  name: string\n  image_url: string\n  email: string\n  amount: string\n}",[6],'まず LatestInvoice を開く。amount は string。'],["// Omit<LatestInvoice, 'amount'>\n{\n  id: string\n  name: string\n  image_url: string\n  email: string\n}",[],'Omit が amount を外す。残りは 4 つ。'],["// LatestInvoiceRaw\n{\n  id: string\n  name: string\n  image_url: string\n  email: string\n  amount: number\n}",[6],'& で amount: number を足す。違いは <b>amount が string から number になった</b>ことだけ。DB の値は number で、表示の前に formatCurrency() が string にする。']][i];
+  v.innerHTML=code(A[0],{cls:(_,k)=>A[1].includes(k)?(i==1?'del':i==3?'add':'hl'):'',nums:A[0].split('\n').map(()=>'')}).replace(/<span class="n"><\/span>/g,'<span style="display:inline-block;width:16px"></span>')+`<p class="say">${A[2]}</p>`},{start:3,ms:2200})}});
+
+pat({slug:'faded-worked-example',name:'Faded Worked Example',ja:'答えを少しずつ減らす例題',mat:'src',
+def:'1 問目は答えを全部見せ、2 問目、3 問目と空欄を増やし、最後は自分で埋める。',
+use:'解き方の手順を身につけてほしいとき。いきなり白紙から書かせない。',
+src:['Renkl, Atkinson, Maier（2000）','https://escholarship.org/uc/item/81b9j9hs'],ex:'reduce() を 3 つの手順で書く',how:'空欄を選んで、2 問目と 3 問目を解く',
+glyph:'<path d="M4 8h18M4 16h18M4 24h18M29 8h18M29 16h18"/><rect x="29" y="21" width="18" height="7" rx="1"/><path d="M54 8h16"/><rect x="54" y="13" width="16" height="7" rx="1"/><rect x="54" y="21" width="16" height="7" rx="1"/><path d="M8 40h56M58 36l6 4-6 4"/>',
+mount(el){const Q=[{t:'合計を求める',d:'[3, 5, 2]',a:['0','数を足していく','sum + x'],s:'sum',blank:[]},{t:'終わった件数を数える',d:'[{done:true},{done:false},{done:true}]',a:['0','終わっていれば 1 を足す','n + (x.done ? 1 : 0)'],s:'n',blank:[2],o:{2:['n + x.done.length','n + (x.done ? 1 : 0)','x.done ? 1 : 0']}},{t:'いちばん長い語を選ぶ',d:"['if', 'return', 'let']",a:["''",'長いほうを残す','x.length > best.length ? x : best'],s:'best',blank:[0,1,2],o:{0:['0',"''",'null'],1:['長いほうを残す','全部をつなぐ','長さを足す'],2:['best + x','x.length > best.length ? x : best','x.length']}}];
+  const F=['始まりの値','1 件ごとにすること','それをコードにする'];
+  el.innerHTML=`<div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))">${Q.map((p,i)=>`<div class="pane" data-p="${i}"><h4 style="font:600 16px var(--head);margin:0 0 4px">${p.t}</h4><code style="color:var(--mut);font-size:12.5px">${esc(p.d)}</code>${F.map((f,j)=>`<div style="margin-top:10px"><label style="font-size:13px;color:var(--mut)" for="fw-${i}-${j}">${f}</label>${p.blank.includes(j)?`<select id="fw-${i}-${j}" data-j="${j}" style="font-size:16px"><option value="">選ぶ</option>${p.o[j].map(o=>`<option>${esc(o)}</option>`).join('')}</select>`:`<div class="mono" style="padding:7px 0;font-weight:600">${esc(p.a[j])}</div>`}</div>`).join('')}<div data-r style="font-size:14px;margin-top:8px"></div></div>`).join('')}</div>`;
+  const run=[()=>[3,5,2].reduce((s,x)=>s+x,0),()=>[{done:true},{done:false},{done:true}].reduce((n,x)=>n+(x.done?1:0),0),()=>['if','return','let'].reduce((b,x)=>x.length>b.length?x:b,'')];
+  const ck=w=>{const i=+w.dataset.p,p=Q[i],s=qa(w,'select');s.forEach(x=>x.style.borderColor=!x.value?'':x.value==p.a[x.dataset.j]?'var(--ok)':'var(--bad)');const ok=s.every(x=>x.value==p.a[x.dataset.j]);q(w,'[data-r]').innerHTML=ok?`<code>reduce((${p.s}, x) =&gt; ${esc(p.a[2])}, ${esc(p.a[0])})</code><br><span class="good">→ ${esc(JSON.stringify(run[i]()))}</span>`:s.some(x=>x.value&&x.value!=p.a[x.dataset.j])?'<span class="ng">赤い枠を選び直す。</span>':`あと ${s.filter(x=>!x.value).length} か所。`};
+  qa(el,'[data-p]').forEach(ck);el.addEventListener('change',e=>ck(e.target.closest('[data-p]')))}});
+
+pat({slug:'railroad-diagram',name:'Railroad Diagram',ja:'文法を、たどれる 1 本の道で描く',mat:'src',
+def:'書いてよい順番を線で描く。左から右へ、線のとおりに進めた文字列だけが正しい。',
+use:'構文や入力の形を説明するとき。省ける所はよけて通る線、繰り返しは戻る線で描く。',
+src:['json.org','https://www.json.org/json-en.html'],ex:'JSON の数値',how:'数字を書き換えると、通った道が光る',
+glyph:'<path d="M3 24h12M59 24h12M15 24c8 0 4-14 12-14h20c8 0 4 14 12 14M15 24c8 0 4 14 12 14h20c8 0 4-14 12-14"/><rect class="f" x="29" y="5" width="16" height="10" rx="5"/><rect x="29" y="33" width="16" height="10" rx="5"/>',
+mount(el){el.innerHTML='<div class="ctl"><label class="f" style="max-width:260px">数値<input id="rr-n" type="text" value="-12.5e3" spellcheck="false" autocomplete="off"></label><div class="seg"><button data-t="0">0</button><button data-t="012">012</button><button data-t=".5">.5</button><button data-t="1E-7">1E-7</button></div></div><div data-v></div>';const I=q(el,'input'),RE=/^(-)?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?$/;
+  const draw=()=>{const m=I.value.match(RE),y=90,on=(b)=>m?(b?'on':'dim'):'';let js;try{js=typeof JSON.parse(I.value)=='number'?'数として読めた: '+JSON.parse(I.value):'数ではない'}catch(e){js=e.name}
+    const pill=(x,yy,w,t,s)=>`<g class="bx ${s}"><rect x="${x}" y="${yy-17}" width="${w}" height="34" rx="17"/><text class="mono" x="${x+w/2}" y="${yy+5}">${t}</text></g>`;
+    const p=(d,s)=>`<g class="ln ${s}"><path d="${d}"/></g>`;const op=(x,w,b)=>p(`M${x} ${y}C${x+14} ${y} ${x+6} ${y-52} ${x+24} ${y-52}H${x+w-24}C${x+w-6} ${y-52} ${x+w-14} ${y} ${x+w} ${y}`,on(!b))+p(`M${x} ${y}H${x+w}`,on(b));
+    const z=m&&m[2]=='0',nz=m&&!z,g=m?.[4]&&/[+-]/.test(m[4]),more=nz&&m[2].length>1;
+    // A digit pill with a loop above it: the loop is lit when more than one digit went through.
+    const dg=(x,yy,n)=>p(`M${x+52} ${yy}C${x+66} ${yy} ${x+62} ${yy-28} ${x+46} ${yy-28}H${x+6}C${x-10} ${yy-28} ${x-14} ${yy} ${x} ${yy}`,m?(n>1?'on':'dim'):'')+pill(x,yy,52,'0-9',on(n>0));
+    // A bypass below a pill that may be skipped.
+    const by=(x,w,yy,lit)=>p(`M${x-14} ${yy}C${x-4} ${yy} ${x-8} ${yy+28} ${x+6} ${yy+28}H${x+w-6}C${x+w+8} ${yy+28} ${x+w+4} ${yy} ${x+w+14} ${yy}`,lit);
+    const n=k=>m?.[k]?m[k].replace(/\D/g,'').length:0;
+    q(el,'[data-v]').innerHTML=svg(760,210,`<path d="M12 ${y-12}v24M748 ${y-12}v24" stroke="var(--blue)" stroke-width="3"/>`+p(`M12 ${y}H30`,on(1))+op(30,90,m?.[1])+p(`M120 ${y}H310`,on(z))+p(`M120 ${y}C136 ${y} 128 ${y+62} 146 ${y+62}H284C302 ${y+62} 294 ${y} 310 ${y}`,on(nz))+by(222,52,y+62,on(nz&&!more))+op(310,150,m?.[3])+op(460,260,m?.[4])+p(`M720 ${y}H748`,on(1))+by(552,44,y,on(m?.[4]&&!g))+pill(56,y,38,'-',on(m?.[1]))+pill(196,y,38,'0',on(z))+pill(142,y+62,52,'1-9',on(nz))+dg(222,y+62,more?m[2].length-1:0)+pill(334,y,30,'.',on(m?.[3]))+dg(384,y,n(3))+pill(484,y,44,'e E',on(m?.[4]))+pill(552,y,44,'+ -',on(g))+dg(622,y,n(4)),'JSON の数値の文法')+`<p class="say">${m?'<span class="good">最後まで進めた。</span>':'<span class="ng">道の途中で止まる。</span>'} <code>JSON.parse()</code> の結果: ${esc(js)}</p>`};
+  I.addEventListener('input',draw);on(el,'click','[data-t]',b=>{I.value=b.dataset.t;draw()});draw()}});
+
+pat({slug:'byte-layout',name:'Byte Layout',ja:'データを、bit の幅どおりに描く',mat:'model',
+def:'データの並びを、bit や byte の数に合わせた幅のマスで描き、欄ごとに意味を付ける。',
+use:'通信の header、文字コード、ファイルの形式。大きさと位置を間違えると壊れるもの。',
+src:['RFC 3629（UTF-8）','https://www.rfc-editor.org/rfc/rfc3629'],ex:'1 文字が UTF-8 で何 byte になるか',how:'文字を 1 つ入れる',
+glyph:'<rect x="3" y="14" width="68" height="18"/><rect class="f" x="3" y="14" width="20" height="18"/><rect class="h" x="38" y="14" width="16" height="18"/><path d="M23 14v18M38 14v18M54 14v18M3 38v5h20v-5M38 9V4h16v5"/>',
+mount(el){el.innerHTML='<div class="ctl"><label class="f" style="max-width:130px">文字<input id="bl-c" type="text" value="あ" autocomplete="off"></label><div class="seg"><button data-t="A">A</button><button data-t="é">é</button><button data-t="あ">あ</button><button data-t="😀">😀</button></div></div><div data-v></div>';const I=q(el,'input');
+  const draw=()=>{const c=[...I.value][0];if(!c){q(el,'[data-v]').textContent='文字を入れる。';return}const b=[...new TextEncoder().encode(c)],cp=c.codePointAt(0),L=b.length==1?1:b.length+1;
+    q(el,'[data-v]').innerHTML=b.map((x,i)=>{const s=x.toString(2).padStart(8,'0'),k=i?2:L;return `<div style="display:grid;grid-template-columns:4.2em repeat(8,minmax(0,1fr)) 3em;gap:2px;align-items:center;margin-bottom:6px;font:600 16px var(--mono)"><span style="font-size:13px;color:var(--mut)">byte ${i+1}</span>${[...s].map((d,j)=>`<span style="text-align:center;padding:9px 0;border:1px solid var(--${j<k?'line':'blue'});background:var(--${j<k?'card':'fill'});color:var(--${j<k?'mut':'ink'})">${d}</span>`).join('')}<span style="text-align:right">${x.toString(16).toUpperCase().padStart(2,'0')}</span></div>`}).join('')+`<p class="say">「${esc(c)}」は U+${cp.toString(16).toUpperCase().padStart(4,'0')}。UTF-8 では <b>${b.length} byte</b>。枠が薄いマスは長さを表す決まった bit、色付きのマスをつなぐと <code>${cp.toString(2)}</code>（2 進数の ${cp}）になる。</p>`};
+  I.addEventListener('input',draw);on(el,'click','[data-t]',b=>{I.value=b.dataset.t;draw()});draw()}});
+/* ---------- 量を測る ---------- */
+group('measure','量を測る','時間・回数・大きさを、面積や色の濃さに変える。');
+pat({slug:'flame-graph',name:'Flame Graph',ja:'時間を使った関数を、幅で見せる',mat:'run',
+def:'集めた call stack を積み重ね、多く現れた関数ほど広く描く。横の位置は時刻ではない。',
+use:'CPU をどこで使っているかを探すとき。広くて、上に何も乗っていない所から見る。',
+src:['Brendan Gregg「Flame Graphs」','https://www.brendangregg.com/flamegraphs.html'],ex:'ページを 1 回描くときの CPU',how:'箱を押すと、その中だけを広げる。値は見本',
+glyph:'<rect x="3" y="37" width="68" height="8"/><rect x="3" y="27" width="46" height="8"/><rect x="52" y="27" width="16" height="8"/><rect class="f" x="3" y="17" width="30" height="8"/><rect x="36" y="17" width="12" height="8"/><rect x="3" y="7" width="12" height="8"/>',
+mount(el){const R={n:'handleRequest',k:[{n:'renderPage',k:[{n:'InvoicesTable',k:[{n:'formatCurrency',k:[{n:'toLocaleString',v:31}],v:2},{n:'formatDateToLocal',k:[{n:'new Intl.DateTimeFormat',v:24}],v:1}],v:4},{n:'Pagination',v:3},{n:'SideNav',v:4}],v:3},{n:'fetchFilteredInvoices',k:[{n:'drizzle toSQL',v:5},{n:'parse rows',v:7}],v:2},{n:'proxy',k:[{n:'jwtDecrypt',v:9}],v:1}],v:4};
+  const sum=n=>n.t=(n.v||0)+(n.k||[]).reduce((a,c)=>a+sum(c),0);sum(R);let z=R;const path=(n,t,p=[])=>n==t?[...p,n]:(n.k||[]).map(c=>path(c,t,[...p,n])).find(Boolean);let nodes=[];
+  const v=div(el),s=div(el,'say');const draw=()=>{nodes=[];let h='';const up=path(R,z).slice(0,-1);up.forEach((n,d)=>h+=box(n,0,100,d,1));const rec=(n,x,w,d)=>{h+=box(n,x,w,d);let c=x;(n.k||[]).forEach(m=>{const mw=w*m.t/n.t;rec(m,c,mw,d+1);c+=mw})};rec(z,0,100,up.length);v.innerHTML=`<div style="position:relative;height:${5*36}px">${h}</div>`;s.innerHTML=z==R?'<code>toLocaleString</code> と <code>new Intl.DateTimeFormat</code> で 55 %。1 行ごとに作り直している。formatter を使い回せば減る。':`<b>${esc(z.n)}</b> は全体の ${z.t} %。下の箱を押すと戻る。`};
+  const box=(n,x,w,d,a)=>{const i=nodes.push(n)-1,leaf=!n.k;return `<button data-i="${i}" title="${esc(n.n)} ${n.t} %" aria-label="${esc(n.n)} ${n.t} パーセント" style="position:absolute;left:${x}%;width:calc(${w}% - 2px);bottom:${d*36}px;height:34px;min-height:0;padding:0 6px;border:0;border-radius:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;font:500 13px var(--mono);background:${a?'var(--line)':n.t>20&&leaf?'var(--hot)':'var(--fill)'};color:${!a&&n.t>20&&leaf?'var(--on)':'var(--ink)'}">${w>7?esc(n.n)+' '+n.t+'%':''}</button>`};
+  on(v,'click','[data-i]',b=>{const n=nodes[b.dataset.i];z=n==z?R:n;draw()});draw()}});
+
+pat({slug:'trace-waterfall',name:'Trace Waterfall',ja:'始まりと長さを、時間の軸に並べる',mat:'run',
+def:'1 つの処理を区間に分け、始まりの位置と長さを横棒で描く。中で呼ばれた区間は字下げする。',
+use:'「なぜ遅いか」に答えるとき。待っているだけの時間と、同時に進む所が見える。',
+src:['OpenTelemetry「Traces」','https://opentelemetry.io/docs/concepts/signals/traces/'],ex:'/dashboard が見えるまで',how:'Suspense の有無を切り替える。3,000 ms は元のコードの値、ほかは見本',
+glyph:'<path d="M3 4v42"/><rect class="f" x="4" y="6" width="64" height="6"/><rect x="8" y="16" width="16" height="6"/><rect x="24" y="26" width="34" height="6"/><rect class="h" x="58" y="36" width="10" height="6"/>',
+mount(el){const S=[['GET /dashboard',0,3060,0],['proxy.ts',0,20,1],['fetchCardData',30,45,1],['fetchLatestInvoices',30,70,1],['fetchRevenue',30,3020,1],['setTimeout 3000',30,3000,2]];
+  const draw=i=>{const X=t=>210+t*.153,see=i?[['枠とメニュー',30],['カード',85],['最新の請求書',110],['グラフ',3060]]:[['全部まとめて',3060]];v.innerHTML=svg(720,330,`<text x="6" y="18" font-weight="600">サーバーの処理</text>`+[0,1000,2000,3000].map(t=>`<path d="M${X(t)} 28V320" stroke="var(--line)"/><text class="sub" x="${X(t)}" y="18" text-anchor="middle">${t} ms</text>`).join('')+S.map(([n,s,d,l],k)=>`<text class="mono" x="${6+l*14}" y="${46+k*28}">${n}</text><rect x="${X(s)}" y="${34+k*28}" width="${Math.max(3,d*.153)}" height="16" rx="2" fill="var(--${k==5?'hot':'blue'})"/>${d<200?`<text class="sub" x="${X(s+d)+6}" y="${46+k*28}">${d} ms</text>`:''}`).join('')+`<text x="6" y="228" font-weight="600">画面に出るとき</text>`+see.map(([n,t],k)=>`<path d="M${X(t)} ${236+k*22-8}v16" stroke="var(--ok)" stroke-width="4"/><text x="${t>2000?X(t)-10:X(t)+10}" y="${241+k*22}" text-anchor="${t>2000?'end':'start'}">${n} ${t} ms</text>`).join(''),'区間の図')+`<p class="say">${i?'最初に見えるのは <b>30 ms</b>。遅いグラフだけが後から届く。':'いちばん遅い fetchRevenue を待つので、<b>3,060 ms</b> まで何も出ない。'}</p>`};
+  seg(el,['Suspense も loading.tsx もない','Suspense あり（今のコード）'],draw,1,'Suspense');const v=div(el);draw(1)}});
+
+pat({slug:'code-heatmap',name:'Code Heatmap',ja:'行ごとの実行回数を、濃さで塗る',mat:'run',
+def:'コードを実際に動かして行ごとの回数を数え、多い行ほど濃く塗る。',
+use:'短いのに遅いコードを説明するとき。0 回の行は、まだ通っていない行だと分かる。',
+src:['GCC「gcov」','https://gcc.gnu.org/onlinedocs/gcc/Gcov.html'],ex:'足して 0 になる組を探す二重ループ',how:'件数を変えると、この画面で動かして数え直す',
+glyph:'<rect class="h" x="3" y="5" width="68" height="8"/><rect class="f" x="3" y="15" width="68" height="8"/><rect class="f" x="3" y="25" width="68" height="8"/><rect x="3" y="35" width="68" height="8"/>',
+mount(el){const src="function zeroPairs(a) {\n  const out = []\n  for (let i = 0; i < a.length; i++) {\n    for (let j = i + 1; j < a.length; j++) {\n      if (a[i] + a[j] === 0) {\n        out.push([a[i], a[j]])\n      }\n    }\n  }\n  return out\n}".split('\n');
+  const run=a=>{const c=Array(11).fill(null),h=k=>{c[k]=(c[k]||0)+1;return true};c[5]=0;h(0);h(1);for(let i=0;h(2)&&i<a.length;i++)for(let j=i+1;h(3)&&j<a.length;j++)if(h(4)&&a[i]+a[j]===0)h(5);h(9);return c};
+  el.innerHTML='<div class="ctl"><label for="hm-n">件数</label><input id="hm-n" type="range" min="10" max="400" step="10" value="100"><output></output></div><div data-v></div>';const R=q(el,'input');
+  const draw=()=>{const n=+R.value;let s=11;const a=Array.from({length:n},()=>(s=s*48271%2147483647)%2001-1000),c=run(a),mx=Math.log(Math.max(...c)+1);q(el,'output').textContent=n+' 件';q(el,'[data-v]').innerHTML=`<div class="scroll" style="border:1px solid var(--line);border-radius:6px;background:var(--card);padding:6px 0;font:14px/1.75 var(--mono)">${src.map((l,i)=>`<div style="display:grid;grid-template-columns:6.5em minmax(max-content,1fr);background:${c[i]?`color-mix(in srgb,var(--hot) ${Math.round(Math.log(c[i]+1)/mx*48)}%,var(--card))`:'none'}"><span style="text-align:right;padding-right:14px;color:var(--${c[i]?'ink':'mut'})">${c[i]==null?'':c[i].toLocaleString('en-US')}</span><span style="white-space:pre;padding-right:12px">${esc(l)}</span></div>`).join('')}</div><p class="say">${n} 件で、比べる行は <b>${c[4].toLocaleString('en-US')} 回</b>動く。件数を 2 倍にすると、約 4 倍になる。</p>`};
+  R.addEventListener('input',draw);draw()}});
+
+pat({slug:'treemap',name:'Treemap',ja:'大きさを、面積で敷き詰める',mat:'src',
+def:'長方形をフォルダごとに分け、ファイルの大きさに比例した面積で埋める。',
+use:'「どこが大きいか」を 1 目で伝えるとき。コード量、bundle、ディスクの使用量。',
+src:['Ben Shneiderman「Treemaps」','https://www.cs.umd.edu/hcil/treemap-history/'],ex:'nextjs-dashboard のコード量（行数）',how:'マスを押すと、パスと行数が出る。実際に数えた値',
+glyph:'<path d="M3 4h68v40H3zM33 4v40M3 26h30M33 20h38M53 20v24M18 26v18M53 32h18"/><rect class="h" x="3" y="4" width="30" height="22"/><rect class="f" x="54" y="33" width="16" height="10"/>',
+mount(el){const g={};LOC.forEach(([f,n])=>{const k=/^app\/ui\//.test(f)?'app/ui':/^app\/lib\//.test(f)?'app/lib':/^db\//.test(f)?'db':/^app\//.test(f)?'app（ページ）':'auth';(g[k]??=[]).push({f,n})});const T=LOC.reduce((a,x)=>a+x[1],0);
+  const lay=(it,x,y,w,h)=>{const o=[];it=[...it].sort((a,b)=>b.n-a.n);let s=it.reduce((a,b)=>a+b.n,0);while(it.length){const row=[],L=Math.min(w,h),A=w*h/s;let rs=0,best=1e9;while(it.length){const c=[...row,it[0]],cs=rs+it[0].n,wd=cs*A/L,r=Math.max(...c.map(z=>{const e=z.n*A/wd;return Math.max(e/wd,wd/e)}));if(r>best)break;best=r;row.push(it.shift());rs=cs}const wd=rs*A/L;let p=0;row.forEach(z=>{const e=z.n*A/wd;o.push(w>=h?{...z,x,y:y+p,w:wd,h:e}:{...z,x:x+p,y,w:e,h:wd});p+=e});if(w>=h){x+=wd;w-=wd}else{y+=wd;h-=wd}s-=rs}return o};
+  const W=720,H=400,G=lay(Object.entries(g).map(([k,v])=>({k,v,n:v.reduce((a,b)=>a+b.n,0)})),0,0,W,H);
+  const v=div(el),s=div(el,'say');const col={'app/ui':22,'app/lib':40,db:12,'app（ページ）':30,auth:18};
+  v.innerHTML=svg(W,H,G.map(b=>lay(b.v,b.x+2,b.y+22,b.w-4,b.h-24).map(c=>{const i=LOC.findIndex(l=>l[0]==c.f),nm=c.f.split('/').pop(),t=/\.test\./.test(c.f);return `<g data-i="${i}" tabindex="0" role="button" aria-label="${esc(c.f)} ${c.n} 行" style="cursor:pointer"><rect x="${c.x+1}" y="${c.y+1}" width="${Math.max(0,c.w-2)}" height="${Math.max(0,c.h-2)}" fill="color-mix(in srgb,var(--${t?'mut':'blue'}) ${t?25:col[b.k]}%,var(--card))"/>${c.w>44&&c.h>18?`<text x="${c.x+6}" y="${c.y+16}" style="font-size:12px">${esc(nm.length*6.8>c.w-10?nm.slice(0,Math.floor((c.w-18)/6.8))+'…':nm)}</text>`:''}${c.h>36&&c.w>34?`<text class="sub" x="${c.x+6}" y="${c.y+31}">${c.n}</text>`:''}</g>`}).join('')+`<text x="${b.x+5}" y="${b.y+16}" font-weight="600" style="font-size:13px">${b.k} ${b.n}</text>`).join(''),'コード量の面積図');
+  s.innerHTML=`全部で <b>${T.toLocaleString('en-US')} 行</b>、${LOC.length} ファイル。灰色は test。`;const show=t=>{qa(v,'[data-i] rect').forEach(r=>r.style.stroke='');const r=q(t,'rect');r.style.stroke='var(--hot)';r.style.strokeWidth=3;const[f,n]=LOC[t.dataset.i];s.innerHTML=`<code>${esc(f)}</code> は <b>${n} 行</b>。全体の ${(n/T*100).toFixed(1)} %。`};on(v,'click','[data-i]',show);on(v,'keydown','[data-i]',(t,e)=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();show(t)}})}});
+/* ---------- page ---------- */
+const MAT={src:'ソースだけで作れる',run:'実行の記録が要る',model:'動く小さな模型を書く'};
+document.getElementById('idx').innerHTML=GROUPS.map(g=>`<section><h2>${g.name}<small>${PATS.filter(p=>p.g==g.id).length} 個</small></h2><div>${PATS.filter(p=>p.g==g.id).map(p=>`<a href="#${p.slug}" data-s="${p.slug}"><svg viewBox="0 0 74 48" aria-hidden="true">${p.glyph}</svg>${esc(p.name)}</a>`).join('')}</div></section>`).join('');
+document.getElementById('list').innerHTML=GROUPS.map(g=>`<section class="grp" id="${g.id}"><h2>${g.name}</h2><p>${g.sub}</p>${PATS.filter(p=>p.g==g.id).map(p=>`<article class="pat" id="${p.slug}"><div><h3>${esc(p.name)}</h3><p class="ja">${p.ja}</p><dl><div><dt>定義</dt><dd>${p.def}</dd></div><div><dt>用途</dt><dd>${p.use}</dd></div><div><dt>材料</dt><dd>${MAT[p.mat]}</dd></div><div><dt>出典</dt><dd class="src">${p.given?`${esc(p.given)}<br>関連: `:''}<a href="${p.src[1]}">${esc(p.src[0])}</a></dd></div></dl></div><figure class="demo"><figcaption>実物例: ${esc(p.ex)}<br><span>${p.how}</span></figcaption><div class="stage"></div></figure></article>`).join('')}</section>`).join('');
+// One failing example must not blank the other 49.
+const FAIL=[];for(const p of PATS)try{p.mount(document.querySelector(`#${p.slug} .stage`))}catch(e){FAIL.push(p.slug+': '+e.message);document.querySelector(`#${p.slug} .stage`).textContent='この例は表示できなかった。'}
+const I=document.getElementById('find'),M=document.getElementById('mat');
+const filter=()=>{const w=I.value.trim().toLowerCase().split(/\s+/).filter(Boolean);let n=0;for(const p of PATS){const G=GROUPS.find(g=>g.id==p.g),t=[G.name,G.sub,p.name,p.ja,p.def,p.use,p.ex,p.how,MAT[p.mat],p.src[0]].join(' ').toLowerCase(),ok=w.every(x=>t.includes(x))&&(!M.value||p.mat==M.value);n+=ok;document.getElementById(p.slug).hidden=!ok;document.querySelector(`#idx [data-s="${p.slug}"]`).style.opacity=ok?'':.28}
+  GROUPS.forEach(g=>document.getElementById(g.id).hidden=PATS.every(p=>p.g!=g.id||document.getElementById(p.slug).hidden));document.getElementById('cnt').textContent=`${n} / ${PATS.length} 個`;document.getElementById('none').hidden=n>0};
+I.addEventListener('input',filter);M.addEventListener('change',filter);document.getElementById('clr').addEventListener('click',()=>{I.value='';M.value='';filter();I.focus()});
+// A link in the index must work even when the filter hides its target.
+document.getElementById('idx').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&document.getElementById(a.dataset.s).hidden){I.value='';M.value='';filter()}});
+filter();
+if(location.hash.length>1)document.getElementById(location.hash.slice(1))?.scrollIntoView();
+}
+</script>
+</body>
+</html>
